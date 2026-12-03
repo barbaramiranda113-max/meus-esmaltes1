@@ -1,0 +1,2212 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-skin="lua">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meus Esmaltes</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Esmaltes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="shim.js"></script>
+<meta name="theme-color" content="#F4EEE2">
+<style>
+@font-face{font-family:'Instrument Sans';src:url('fonts/instrument-sans-latin-400-normal.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Instrument Sans';src:url('fonts/instrument-sans-latin-500-normal.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Instrument Sans';src:url('fonts/instrument-sans-latin-600-normal.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'Instrument Sans';src:url('fonts/instrument-sans-latin-700-normal.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+/* Layout: cartela de unhas-amostra. Cabeçalho editorial, filtros por cor, grade de cartões e navegação fixa com botão central de adicionar. */
+:root{
+  --paper:#F5F0F7; --card:#FFFFFF; --ink:#2B1733; --muted:#76658A; --line:#E4D9EA;
+  --accent:#B3125A; --accent-ink:#FFFFFF; --accent-soft:#F8E2EC;
+  --star:#E3A01A; --warn:#A8480F; --warn-soft:#FBE7D7; --good:#2B7A57;
+  --font-display:'Gloock', Georgia, 'Times New Roman', serif;
+  --font-body:'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --shadow:0 1px 2px rgba(43,23,51,.06), 0 8px 22px rgba(43,23,51,.07);
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.4 var(--font-body);-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none !important}
+h1,h2,h3,p{margin:0}
+.app{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(120px + env(safe-area-inset-bottom))}
+.top{display:flex;flex-direction:column;gap:4px;margin-bottom:16px}
+.top h1{font:400 38px/1.05 var(--font-display);letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--muted);font-size:15px;text-wrap:pretty}
+
+/* resumo */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:16px;background:var(--card);border:1.5px solid transparent;box-shadow:var(--shadow);text-align:left}
+.tile b{font:400 30px/1 var(--font-display);font-variant-numeric:tabular-nums}
+.tile span{font-size:12.5px;color:var(--muted)}
+.tile[aria-pressed="true"]{border-color:var(--accent)}
+.tile.warn b{color:var(--warn)}
+
+/* busca e controles */
+.search input{width:100%;height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 16px;font-size:16px}
+.search input::placeholder{color:var(--muted)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 12px}
+.sel{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sel span{font-size:12px;color:var(--muted);padding-left:4px}
+.sel select,.field select{height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 12px;font-size:16px;width:100%;min-width:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -16px 8px;padding-left:16px;padding-right:16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:14px;font-weight:500;white-space:nowrap}
+.chip i{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.chip em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip[aria-pressed="true"] em{color:inherit;opacity:.7}
+.note.pending{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--accent-soft);color:var(--ink);margin-bottom:12px}
+.note{padding:10px 14px;border-radius:12px;background:var(--warn-soft);color:var(--warn);font-size:14px;margin-bottom:12px}
+
+/* lista */
+.group{margin-top:22px}
+.group h2{display:flex;align-items:center;gap:10px;font:400 22px/1.1 var(--font-display);margin-bottom:12px}
+.group h2 i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.group h2 small{font:500 13px var(--font-body);color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;min-width:0;padding:0;border:0;border-radius:18px;background:var(--card);box-shadow:var(--shadow);text-align:left;overflow:hidden}
+.stage{position:relative;display:flex;align-items:center;justify-content:center;height:104px;background:color-mix(in srgb, var(--tint) 18%, var(--card))}
+.stage .nail{height:86px;width:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18))}
+.pill{position:absolute;top:8px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;line-height:1.2}
+.pill.warn{right:8px;background:var(--warn-soft);color:var(--warn)}
+.pill.ex{left:8px;background:var(--card);color:var(--muted)}
+.pill.unit{left:8px;background:var(--accent-soft);color:var(--ink)}
+.info .meta .fin{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.field select#f-unit{max-width:100%}
+.info{display:flex;flex-direction:column;gap:2px;padding:10px 12px 12px;min-width:0}
+.info strong{font-size:15px;line-height:1.2;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.info .brand{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info .meta{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px;font-size:12px;color:var(--muted)}
+.stars{display:block;width:78px;height:15px;flex:none}
+.stars path.on{fill:var(--star)}
+.stars path.off{fill:var(--line)}
+
+/* vazio e carregando */
+.empty{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:28px 8px 8px}
+.empty h2{font:400 28px/1.1 var(--font-display);text-wrap:balance}
+.empty p{color:var(--muted);max-width:34ch;text-wrap:pretty}
+.rainbow{display:flex;gap:4px;align-items:flex-end;justify-content:center;margin-bottom:6px}
+.rainbow .nail{height:78px;width:auto;filter:drop-shadow(0 4px 5px rgba(0,0,0,.16))}
+.rainbow .nail:nth-child(odd){transform:translateY(8px)}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.skeleton{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:22px}
+.skeleton div{height:190px;border-radius:18px;background:var(--card);opacity:.7;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:16px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--warn);border-color:transparent;background:transparent}
+.btn.danger.sure{background:var(--warn-soft)}
+.btn.small{min-height:36px;padding:0 14px;font-size:14px;border-radius:12px}
+.btn[disabled]{opacity:.55;cursor:default}
+.linkbtn{background:none;border:0;color:var(--accent);font-weight:600;font-size:14px;padding:6px 2px}
+
+/* navegação */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb, var(--card) 92%, transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nav-in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:1fr 84px 1fr;align-items:center;height:64px}
+.nav button.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:100%;border:0;background:none;font-size:12px;font-weight:600;color:var(--muted)}
+.nav button.tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button.tab[aria-current="page"]{color:var(--accent)}
+.fab{width:60px;height:60px;margin:-26px auto 0;border-radius:50%;border:4px solid var(--paper);background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(179,18,90,.35)}
+.fab svg{width:28px;height:28px;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;fill:none}
+
+/* painel inferior */
+.backdrop{position:fixed;inset:0;z-index:40;background:rgba(20,8,26,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:560px;max-height:94vh;max-height:94dvh;overflow-y:auto;background:var(--paper);border-radius:26px 26px 0 0;padding:18px 18px 0;animation:up .22s ease-out;overscroll-behavior:contain}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sheet-head h2{font:400 26px/1.1 var(--font-display)}
+.x{width:40px;height:40px;border-radius:50%;border:0;background:var(--card);display:flex;align-items:center;justify-content:center}
+.x svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;fill:none}
+.preview{display:flex;align-items:center;gap:16px;padding:14px;border-radius:20px;background:color-mix(in srgb, var(--tint) 20%, var(--card));margin-bottom:14px}
+.preview .nail{height:96px;width:auto;flex:none;filter:drop-shadow(0 5px 7px rgba(0,0,0,.2))}
+.preview .pv{display:flex;flex-direction:column;gap:2px;min-width:0}
+.preview .pv strong{font:400 22px/1.15 var(--font-display);overflow-wrap:anywhere}
+.preview .pv span{color:var(--muted);font-size:14px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;min-width:0}
+.field>label,.field>.lbl{font-size:13px;font-weight:600;color:var(--muted)}
+.field input[type=text],.field textarea{width:100%;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:10px 14px;font-size:16px}
+.field textarea{resize:vertical;min-height:70px}
+.field .hint{font-size:12.5px;color:var(--muted)}
+.field .err{font-size:13px;color:var(--warn);font-weight:600}
+.colorrow{display:grid;grid-template-columns:56px auto;justify-content:start;gap:10px;align-items:center}
+.colorrow input[type=color]{width:56px;height:46px;padding:2px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{height:38px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:14px;font-weight:500}
+.opt[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.starpick{display:flex;align-items:center;gap:2px}
+.starpick button{width:46px;height:46px;border:0;background:none;padding:6px}
+.starpick svg{width:100%;height:100%}
+.starpick path{fill:var(--line)}
+.starpick button.on path{fill:var(--star)}
+.starlabel{margin-left:8px;font-weight:600;font-size:15px}
+.sheet-foot{position:sticky;bottom:0;display:flex;gap:10px;align-items:center;padding:12px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to bottom, transparent, var(--paper) 22%)}
+.sheet-foot .grow{flex:1}
+.scan{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:16px;border-radius:20px;background:var(--accent-soft);margin-bottom:14px}
+.scan strong{font:400 19px/1.15 var(--font-display)}
+.scan .hint{font-size:13.5px;color:var(--muted)}
+.scan .photoarea{align-self:stretch;margin-top:4px}
+.photoarea{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.canvaswrap{position:relative;border-radius:16px;overflow:hidden;line-height:0;background:var(--card);touch-action:manipulation}
+.canvaswrap canvas{display:block;width:100%;height:auto;cursor:crosshair}
+.ring{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.6),inset 0 0 0 1.5px rgba(0,0,0,.6);pointer-events:none}
+
+/* inspiração */
+.drop{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:18px;border-radius:20px;border:2px dashed var(--line);background:var(--card);margin-bottom:14px}
+.drop .hint{font-size:13.5px;color:var(--muted)}
+.pal{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.pal-row{padding:14px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
+.pal-top{display:flex;align-items:center;gap:12px}
+.dot{width:48px;height:48px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.pal-top .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.pal-top .t b{font-size:15px}
+.pal-top .t span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.matches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.match{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);text-align:center;min-width:0}
+.match .nail{height:50px;width:auto}
+.match strong{font-size:13px;line-height:1.2;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.match .brand{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tag{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.tag.far{background:var(--warn-soft);color:var(--warn)}
+.tag.great{background:color-mix(in srgb, var(--good) 18%, var(--card));color:var(--good)}
+.nomatch{font-size:14px;color:var(--muted)}
+.ai{margin-top:22px;padding:18px;border-radius:22px;background:var(--card);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
+.ai h3{font:400 22px/1.1 var(--font-display)}
+.ai p{color:var(--muted);font-size:14.5px}
+.plan{display:flex;flex-direction:column;gap:12px}
+.plan .desc{font-size:15px}
+.layer{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;padding:10px;border-radius:14px;background:var(--paper)}
+.layer .nail{height:56px;width:auto;justify-self:center}
+.layer .blank{width:36px;height:56px;border-radius:14px;border:2px dashed var(--line);justify-self:center}
+.layer b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.layer strong{display:block;font-size:15px;overflow-wrap:anywhere}
+.layer span{display:block;font-size:13.5px;color:var(--muted)}
+.plan ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.missing{padding:12px 14px;border-radius:14px;background:var(--warn-soft);color:var(--warn);font-size:14.5px}
+
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;background:var(--ink);color:var(--paper);padding:11px 18px;border-radius:999px;font-size:14.5px;font-weight:600;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.toprow .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.bk h3{font-size:15px;margin:22px 0 6px}
+.bk .row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.bk textarea{width:100%;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:10px 12px;font-size:13px;font-family:ui-monospace,Menlo,monospace;resize:vertical}
+.bk .field{margin-bottom:6px}
+.bk-result{margin-top:6px}
+.bk-sum{font-weight:700;margin:8px 0}
+.bk-rows{display:flex;flex-direction:column;gap:6px;margin:8px 0 12px}
+.bk-row{display:flex;align-items:center;gap:8px;font-size:14px;min-width:0}
+.bk-nail{width:22px;height:30px;flex:none;display:inline-flex}
+.bk-nail svg{width:100%;height:100%}
+.bk-arrow{color:var(--muted)}
+.bk-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk .err{color:var(--warn);font-weight:600;font-size:14px}
+.batchtop{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:18px;background:var(--accent-soft);margin-bottom:12px}
+.batchtop .line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.batchtop .hint{font-size:13.5px;color:var(--muted)}
+.batchtop input[type=text]{flex:1;min-width:150px;height:42px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+.brow{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:12px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);margin-bottom:10px}
+.brow[data-on="false"]{opacity:.55}
+.brow .side{display:flex;flex-direction:column;align-items:center;gap:8px}
+.bthumb{width:72px;height:72px;object-fit:cover;border-radius:12px;background:var(--paper)}
+.bsw{display:flex;align-items:center;justify-content:center;width:72px;height:64px;border-radius:12px;background:color-mix(in srgb, var(--tint) 18%, var(--card))}
+.bsw .nail{height:52px;width:auto}
+.brow .fields{display:flex;flex-direction:column;gap:8px;min-width:0}
+.brow input[type=text],.brow select{width:100%;height:42px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);padding:0 12px;font-size:16px;min-width:0}
+.brow input.bad{border-color:var(--warn);background:var(--warn-soft)}
+.brow .two{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px}
+.brow input[type=color]{width:52px;height:42px;padding:2px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper)}
+.brow .foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bflag{font-size:12.5px;font-weight:700;color:var(--warn)}
+.bobs{font-size:12.5px;color:var(--muted)}
+.opt{flex:none}
+.starpick.small button{width:34px;height:34px;padding:4px}
+.refgrid{columns:3 104px;column-gap:8px}
+.reftile{position:relative;display:block;width:100%;margin:0 0 8px;padding:0;border:0;background:none;border-radius:14px;overflow:hidden;break-inside:avoid}
+.reftile img{display:block;width:100%;height:auto;background:var(--card);min-height:60px}
+.badge{position:absolute;left:6px;bottom:6px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--card);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.28);line-height:1.2}
+.dots{position:absolute;right:6px;bottom:6px;display:flex;gap:3px}
+.dots i{width:15px;height:15px;border-radius:50%;box-shadow:0 0 0 2px var(--card),0 1px 4px rgba(0,0,0,.3)}
+.badge.great{color:var(--good)}
+.badge.far{color:var(--warn)}
+.cands{columns:3 100px;column-gap:8px;margin-top:8px}
+.cand{position:relative;display:block;width:100%;margin:0 0 8px;padding:0;border:3px solid transparent;border-radius:14px;overflow:hidden;background:var(--card);break-inside:avoid}
+.cand img{display:block;width:100%;height:auto;opacity:.4}
+.cand[aria-pressed="true"]{border-color:var(--accent)}
+.cand[aria-pressed="true"] img{opacity:1}
+.cand .check{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px;display:none;align-items:center;justify-content:center}
+.cand[aria-pressed="true"] .check{display:flex}
+.flag{position:absolute;left:6px;bottom:6px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--warn-soft);color:var(--warn);line-height:1.2}
+.progress{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:0 0 12px}
+.progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.refimg{display:block;width:auto;max-width:100%;height:auto;max-height:60vh;margin:0 auto;cursor:crosshair;background:var(--card)}
+html.lock{overflow:hidden}
+@media (prefers-reduced-motion: reduce){
+  .sheet,.skeleton div{animation:none}
+  .progress i{transition:none}
+  .toast{transition:none}
+}
+@media (min-width:560px){
+  .tile b{font-size:34px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+}
+
+/* ===== herbário e tarô: fontes, temas, enfeites e movimento ===== */
+@font-face{font-family:'Kaushan Script';src:url('fonts/kaushan-script-latin-400-normal.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Caveat';src:url('fonts/caveat-latin-400-normal.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Caveat';src:url('fonts/caveat-latin-700-normal.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Cinzel';src:url('fonts/cinzel-latin-400-normal.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Cinzel';src:url('fonts/cinzel-latin-600-normal.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
+:root{
+  --font-display:'Kaushan Script','Segoe Script','Brush Script MT',cursive;
+  --font-hand:'Caveat','Segoe Print','Bradley Hand',cursive;
+  --font-cap:'Cinzel','Trajan Pro',Georgia,serif;
+  --gold:#B8893B;--glow:rgba(184,137,59,.22);
+}
+html[data-skin="lua"]{
+  --paper:#F4EEE2;--card:#FFFCF5;--ink:#2A2140;--muted:#7B7089;--line:#E3D8C3;
+  --accent:#8E3B6B;--accent-ink:#FFFFFF;--accent-soft:#F1E1E6;
+  --star:#C9962B;--warn:#A8480F;--warn-soft:#F7E3D2;--good:#2B7A57;
+  --gold:#B8893B;--glow:rgba(184,137,59,.24);--aura:rgba(142,59,107,.10);
+  --shadow:0 1px 2px rgba(42,33,64,.06),0 10px 26px rgba(42,33,64,.08);color-scheme:light;
+}
+html[data-skin="lua"][data-dark="1"]{
+  --paper:#120E21;--card:#1E1833;--ink:#F3ECE0;--muted:#A89FBA;--line:#34294F;
+  --accent:#D88BB8;--accent-ink:#24101C;--accent-soft:#3A2142;
+  --star:#EBC25A;--warn:#F2A06B;--warn-soft:#3A2417;--good:#6CCB9B;
+  --gold:#E2BB6A;--glow:rgba(226,187,106,.28);--aura:rgba(216,139,184,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 26px rgba(0,0,0,.4);color-scheme:dark;
+}
+html[data-skin="floresta"]{
+  --paper:#EDEFE3;--card:#FAFBF4;--ink:#1E2E23;--muted:#66786A;--line:#D5DCC8;
+  --accent:#36684B;--accent-ink:#FFFFFF;--accent-soft:#DFE9D8;
+  --star:#C9962B;--warn:#A8480F;--warn-soft:#F4E2CF;--good:#2B7A57;
+  --gold:#A98433;--glow:rgba(169,132,51,.24);--aura:rgba(54,104,75,.12);
+  --shadow:0 1px 2px rgba(30,46,35,.06),0 10px 26px rgba(30,46,35,.08);color-scheme:light;
+}
+html[data-skin="floresta"][data-dark="1"]{
+  --paper:#0C1712;--card:#15251D;--ink:#E6EEDD;--muted:#9BB0A0;--line:#26402F;
+  --accent:#86C79A;--accent-ink:#0B1D13;--accent-soft:#1F3A2B;
+  --star:#EBC25A;--warn:#F2A06B;--warn-soft:#3A2417;--good:#86C79A;
+  --gold:#D8B863;--glow:rgba(216,184,99,.26);--aura:rgba(134,199,154,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 26px rgba(0,0,0,.4);color-scheme:dark;
+}
+html[data-skin="mare"]{
+  --paper:#E9F1F0;--card:#F8FCFB;--ink:#12333A;--muted:#5E7F84;--line:#CBDDDA;
+  --accent:#1B7C87;--accent-ink:#FFFFFF;--accent-soft:#D6EAE8;
+  --star:#C9962B;--warn:#A8480F;--warn-soft:#F4E2CF;--good:#2B7A57;
+  --gold:#B09556;--glow:rgba(176,149,86,.24);--aura:rgba(27,124,135,.12);
+  --shadow:0 1px 2px rgba(18,51,58,.06),0 10px 26px rgba(18,51,58,.08);color-scheme:light;
+}
+html[data-skin="mare"][data-dark="1"]{
+  --paper:#08181D;--card:#102830;--ink:#E2F1EF;--muted:#92B3B6;--line:#1C4049;
+  --accent:#62C3CC;--accent-ink:#06222A;--accent-soft:#153B44;
+  --star:#EBC25A;--warn:#F2A06B;--warn-soft:#3A2417;--good:#6CCB9B;
+  --gold:#D9BF7A;--glow:rgba(217,191,122,.26);--aura:rgba(98,195,204,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 26px rgba(0,0,0,.4);color-scheme:dark;
+}
+body{
+  background:
+    radial-gradient(70% 38% at 88% 0%,var(--glow),transparent 70%),
+    radial-gradient(60% 40% at 0% 96%,var(--aura),transparent 70%),
+    var(--paper);
+  background-attachment:fixed;
+  transition:background-color .5s;
+}
+.orn{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;display:block}
+.orn.fill{fill:currentColor;stroke:none}
+
+/* cabeçalho */
+.top{position:relative;gap:2px;margin-bottom:18px;padding-top:4px}
+.hero{position:absolute;right:-92px;top:-60px;width:230px;height:230px;color:var(--gold);opacity:.26;pointer-events:none;animation:spin 140s linear infinite}
+.hero svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1}
+.eyebrow{font:600 11px/1 var(--font-cap);letter-spacing:.34em;text-transform:uppercase;color:var(--gold);padding-left:2px}
+.top h1{position:relative;font:400 46px/1.12 var(--font-display);letter-spacing:0;padding:4px 0 2px;
+  background:linear-gradient(100deg,var(--ink) 0 38%,var(--gold) 50%,var(--ink) 62% 100%);background-size:260% 100%;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:shine 9s ease-in-out infinite}
+.top .sub{font:600 12px/1.3 var(--font-cap);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.divider{display:flex;align-items:center;justify-content:flex-start;gap:12px;margin:10px 0 2px;color:var(--gold)}
+.phases{display:flex;gap:9px;align-items:center}
+.phases svg{width:16px;height:16px}
+.phases .full{animation:pulse2 4.5s ease-in-out infinite}
+.sprig{width:46px;height:20px;transform-origin:50% 50%;animation:sway 7s ease-in-out infinite}
+.sprig.r{transform:scaleX(-1);animation-name:sway2}
+.mantra{font:700 22px/1.1 var(--font-hand);color:var(--accent);min-height:26px;margin-top:2px;letter-spacing:.01em}
+.mantra.in{animation:word 6.5s ease both}
+.top .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.top .acts .btn{border-color:color-mix(in srgb,var(--gold) 55%,transparent);background:color-mix(in srgb,var(--card) 80%,transparent);font-weight:500;font-size:13.5px;min-height:34px;padding:0 14px}
+.top .acts .btn .orn{width:15px;height:15px;color:var(--gold)}
+
+/* resumo: três arcanos */
+.tiles{gap:10px;margin-bottom:16px}
+.tile{position:relative;overflow:hidden;border:1px solid color-mix(in srgb,var(--gold) 50%,transparent);border-radius:50% 50% 16px 16px/46% 46% 16px 16px;padding:28px 8px 12px;align-items:center;text-align:center;background:var(--card);transition:transform .3s,box-shadow .3s,border-color .3s}
+.tile .orn{position:absolute;top:9px;left:50%;width:20px;height:20px;margin-left:-10px;color:var(--gold);transition:transform .8s}
+.tile b{font:600 26px/1 var(--font-cap)}
+.tile span{font:600 10px/1.25 var(--font-cap);letter-spacing:.08em;text-transform:uppercase}
+.tile:active{transform:scale(.96)}
+.tile[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 3px var(--glow),var(--shadow)}
+.tile[aria-pressed="true"] .orn{transform:rotate(180deg) scale(1.15)}
+
+/* busca e filtros */
+.search input{border-radius:999px;border:1px solid color-mix(in srgb,var(--gold) 50%,transparent);padding:0 20px;transition:box-shadow .3s,border-color .3s}
+.search input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px var(--glow)}
+.sel select,.field select{border-radius:999px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);padding:0 16px}
+.sel span{font:600 10px/1 var(--font-cap);letter-spacing:.16em;text-transform:uppercase;padding-left:14px;margin-bottom:2px}
+.chip{border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);transition:transform .25s,background .25s}
+.chip:active{transform:scale(.94)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.note{border-radius:16px}
+
+/* grupos */
+.group{margin-top:26px}
+.group h2{font:400 30px/1.1 var(--font-display);gap:10px;margin-bottom:14px;align-items:baseline}
+.group h2 i{align-self:center;width:12px;height:12px;box-shadow:0 0 0 2px var(--card),0 0 0 3px color-mix(in srgb,var(--gold) 60%,transparent)}
+.group h2 .epi{font:700 20px/1 var(--font-hand);color:var(--muted)}
+.group h2 small{font:600 11px var(--font-cap);letter-spacing:.1em;color:var(--gold)}
+.group h2::after{content:'';flex:1;height:1px;align-self:center;background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 70%,transparent),transparent)}
+
+/* cartas */
+.grid{gap:14px 12px}
+.card{position:relative;overflow:visible;padding:6px;border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);border-radius:22px;
+  transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s;animation:rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*55ms)}
+.card::before{content:'';position:absolute;inset:3px;border:1px solid color-mix(in srgb,var(--gold) 28%,transparent);border-radius:19px;pointer-events:none}
+.card:active{transform:scale(.965)}
+@media (hover:hover){.card:hover{transform:translateY(-5px);box-shadow:0 0 0 3px var(--glow),var(--shadow)}}
+.stage{height:132px;padding-top:16px;border-radius:50% 50% 14px 14px/60% 60% 14px 14px;overflow:hidden;
+  background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--tint) 34%,transparent) 0,transparent 66%),color-mix(in srgb,var(--tint) 11%,var(--card));
+  border:1px solid color-mix(in srgb,var(--gold) 38%,transparent)}
+.stage::after{content:'';position:absolute;left:50%;bottom:14px;width:46px;height:9px;margin-left:-23px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.28),transparent);animation:shadow 6s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.6s)}
+.stage .nail{position:relative;z-index:1;height:88px;filter:none;animation:float 6s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.6s)}
+.stage .sp{position:absolute;color:var(--gold);pointer-events:none;animation:twinkle 4.2s ease-in-out infinite}
+.stage .sp .orn{width:100%;height:100%}
+.stage .s1{top:44px;left:18px;width:9px;height:9px}
+.stage .s2{top:62px;right:16px;width:12px;height:12px;animation-delay:-1.6s}
+.stage .s3{top:9px;left:50%;width:12px;height:12px;margin-left:-6px;animation:none;opacity:.8}
+.pill{z-index:2;top:20px;font-family:var(--font-cap);font-weight:600;font-size:9px;letter-spacing:.08em;text-transform:uppercase}
+.pill.warn{right:10px}.pill.ex,.pill.unit{left:10px}
+.info{padding:10px 8px 8px;gap:0;text-align:center;align-items:center}
+.info strong{font:700 22px/1 var(--font-hand);min-height:2em;display:-webkit-box;align-content:center}
+.info .brand{font:600 9.5px/1.4 var(--font-cap);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-top:3px;max-width:100%}
+.info .meta{flex-direction:column;gap:5px;margin-top:8px;font:700 15px/1 var(--font-hand);color:var(--muted)}
+.info .meta .fin{text-align:center;max-width:100%;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.1}
+.info strong{padding:0 5px;overflow:visible;text-overflow:clip}
+.stars{width:72px;height:14px}
+
+/* vazio */
+.empty h2{font:400 34px/1.1 var(--font-display)}
+.rainbow .nail{filter:none;animation:float 5s ease-in-out infinite}
+.rainbow .nail:nth-child(2n){animation-delay:-1.2s}.rainbow .nail:nth-child(3n){animation-delay:-2.4s}
+
+/* botões e navegação */
+.btn{border-radius:999px;border-width:1px;transition:transform .2s,box-shadow .3s}
+.btn:active{transform:scale(.96)}
+.btn.primary{position:relative;overflow:hidden;background:var(--accent);border-color:var(--gold);box-shadow:0 6px 18px var(--glow)}
+.btn.primary::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-120%);animation:sheen 6s ease-in-out infinite}
+.nav{border-top:1px solid color-mix(in srgb,var(--gold) 45%,transparent)}
+.nav button.tab{font:600 10px/1 var(--font-cap);letter-spacing:.16em;text-transform:uppercase}
+.fab{position:relative;border:3px solid var(--paper);background:var(--accent);box-shadow:0 8px 22px var(--glow),0 0 0 1px var(--gold)}
+.fab::before{content:'';position:absolute;inset:-9px;border-radius:50%;background:repeating-conic-gradient(from 0deg,var(--gold) 0 3deg,transparent 3deg 15deg);
+  -webkit-mask:radial-gradient(circle,transparent 62%,#000 64%,#000 76%,transparent 78%);mask:radial-gradient(circle,transparent 62%,#000 64%,#000 76%,transparent 78%);animation:spin 50s linear infinite;pointer-events:none}
+.fab:active{transform:scale(.94)}
+
+/* painéis */
+.backdrop{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fade .25s ease both}
+.sheet{border-radius:30px 30px 0 0;border-top:1px solid var(--gold);animation:up .4s cubic-bezier(.2,.8,.2,1) both}
+.sheet-head h2{font:400 32px/1.1 var(--font-display)}
+.preview{border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:50% 50% 22px 22px/38% 38% 22px 22px;padding:26px 18px 16px}
+.preview .nail{filter:none;animation:float 6s ease-in-out infinite}
+.preview .pv strong{font:700 28px/1 var(--font-hand)}
+.field>label,.field>.lbl{font:600 10.5px/1 var(--font-cap);letter-spacing:.16em;text-transform:uppercase}
+.field input[type=text],.field textarea,.brow input[type=text],.brow select,.batchtop input[type=text]{border-radius:16px;border:1px solid color-mix(in srgb,var(--gold) 40%,transparent)}
+.opt{border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);transition:transform .2s,background .25s}
+.opt:active{transform:scale(.95)}
+.scan{border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);border-radius:24px}
+.scan strong,.ai h3{font:400 24px/1.1 var(--font-display)}
+.pal-row,.ai,.brow{border:1px solid color-mix(in srgb,var(--gold) 35%,transparent)}
+.skins{display:flex;flex-direction:column;gap:10px;margin:4px 0 16px}
+.skin{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;text-align:left;padding:14px 16px;border-radius:22px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);background:var(--card);transition:transform .25s,box-shadow .3s}
+.skin:active{transform:scale(.98)}
+.skin[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 3px var(--glow)}
+.skin .sw{grid-row:span 2;display:flex}
+.skin .sw i{width:20px;height:20px;border-radius:50%;margin-left:-6px;box-shadow:0 0 0 2px var(--card),0 0 0 3px rgba(0,0,0,.12)}
+.skin .sw i:first-child{margin-left:0}
+.skin strong{font:400 22px/1.1 var(--font-display)}
+.skin span{font-size:13.5px;color:var(--muted)}
+
+/* movimento */
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.97)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes shadow{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.82);opacity:.7}}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes sway2{0%,100%{transform:scaleX(-1) rotate(-3deg)}50%{transform:scaleX(-1) rotate(3deg)}}
+@keyframes pulse2{0%,100%{filter:drop-shadow(0 0 0 transparent)}50%{filter:drop-shadow(0 0 5px var(--gold))}}
+@keyframes word{0%{opacity:0;transform:translateY(6px);letter-spacing:.08em}14%{opacity:1;transform:none;letter-spacing:.01em}84%{opacity:1}100%{opacity:0}}
+@keyframes sheen{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@keyframes fade{from{opacity:0}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  .top h1{-webkit-text-fill-color:var(--ink);color:var(--ink);background:none}
+}
+</style>
+<script>(function(){var d=document.documentElement;try{var s=localStorage.getItem('meus-esmaltes.skin'),m=localStorage.getItem('meus-esmaltes.mode')||'auto';d.setAttribute('data-skin',(s==='floresta'||s==='mare')?s:'lua');if(m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-dark','1')}catch(e){}})()</script>
+</head>
+<body>
+<div class="app">
+  <main id="tab-colecao">
+    <header class="top">
+      <div class="hero" id="hero" aria-hidden="true"></div>
+      <div class="eyebrow">herbário de esmaltes</div>
+      <h1>Meus esmaltes</h1>
+      <p class="sub" id="sub">Carregando sua coleção</p>
+      <div class="divider" id="divider" aria-hidden="true"></div>
+      <p class="mantra" id="mantra" aria-hidden="true"></p>
+      <div class="acts">
+        <button class="btn small" id="batchBtn" type="button" hidden>Cadastrar vários</button>
+        <button class="btn small" id="backupBtn" type="button">Backup</button>
+        <button class="btn small" id="skinBtn" type="button">Aparência</button>
+      </div>
+      <input id="batchFile" type="file" accept="image/*" multiple hidden>
+    </header>
+    <div class="tiles" id="tiles"></div>
+    <div class="search"><input id="q" type="search" placeholder="Buscar por nome, marca ou cor" autocomplete="off" aria-label="Buscar esmalte"></div>
+    <div class="controls">
+      <label class="sel"><span>Ordenar por</span>
+        <select id="sort">
+          <option value="cor">Cor (arco-íris)</option>
+          <option value="nome">Nome (A a Z)</option>
+          <option value="marca">Marca</option>
+          <option value="melhor">Estado: melhores primeiro</option>
+          <option value="pior">Estado: piores primeiro</option>
+        </select>
+      </label>
+      <label class="sel"><span>Marca</span>
+        <select id="brandSel"><option value="">Todas</option></select>
+      </label>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Filtrar por cor"></div>
+    <div class="note" id="note" hidden></div>
+    <div id="list"></div>
+  </main>
+
+  <main id="tab-inspiracao" hidden>
+    <header class="top">
+      <h1>Inspiração</h1>
+      <p class="sub" id="refSub">Guarde as unhas que você quer fazer e veja quais dá para fazer com os seus esmaltes.</p>
+    </header>
+    <div class="drop">
+      <button class="btn primary" id="pickRef" type="button">Adicionar prints</button>
+      <input id="refFile" type="file" accept="image/*" multiple hidden>
+      <p class="hint">Tire prints da sua pasta do Pinterest e escolha vários de uma vez. Eu separo cada imagem do print. Entre um print e outro, role um pouco menos que a tela inteira, para as imagens aparecerem inteiras.</p>
+    </div>
+    <div class="note" id="refNote" hidden></div>
+    <div class="note pending" id="refPending" hidden></div>
+    <div class="controls" id="refTools" hidden>
+      <label class="sel"><span>Ordenar por</span>
+        <select id="refSort">
+          <option value="facil">Mais fáceis de fazer</option>
+          <option value="novas">Mais recentes</option>
+        </select>
+      </label>
+      <label class="sel"><span>Mostrar</span>
+        <select id="refShow">
+          <option value="">Todas</option>
+          <option value="ok">Só as que combinam</option>
+        </select>
+      </label>
+    </div>
+    <div class="refgrid" id="refGrid"></div>
+    <p class="hint" id="refUse" hidden style="margin-top:14px;text-align:center"></p>
+  </main>
+</div>
+
+<nav class="nav" aria-label="Navegação">
+  <div class="nav-in">
+    <button class="tab" id="navCol" type="button" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
+      Coleção
+    </button>
+    <button class="fab" id="addBtn" type="button" aria-label="Adicionar esmalte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="tab" id="navInsp" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16v4M17 18h4"/></svg>
+      Inspiração
+    </button>
+  </div>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- dados fixos ---------- */
+var FINISHES=['Cremoso','Perolado','Metálico','Glitter','Holográfico','Fosco','Transparente'];
+var SPECIALS=['Muda de cor','Magnético','Com cheirinho','Neon','Efeito gel','Outro especial'];
+var ALL_FIN=FINISHES.concat(SPECIALS);
+var FIN_PRIO=['Holográfico','Glitter','Metálico','Perolado','Fosco','Cremoso'];
+var FAMILIES=[
+  ['Vermelho','#C8102E'],['Vinho','#6D1230'],['Rosa','#EE6FA8'],['Coral e laranja','#F26B4A'],
+  ['Dourado','#C9A24B'],['Amarelo','#F2C94C'],['Verde','#3E9B6B'],['Azul','#3A6FD8'],
+  ['Roxo e lilás','#8E5BD0'],['Nude e bege','#D9B59C'],['Marrom','#7A4A32'],['Branco','#F7F4F2'],
+  ['Cinza e prata','#A5A5AD'],['Preto','#1B1B1F'],['Transparente','#DCE8EE']
+];
+var FAM_NAMES=FAMILIES.map(function(f){return f[0]});
+var FAM_DOT={};FAMILIES.forEach(function(f){FAM_DOT[f[0]]=f[1]});
+var ESTADO={5:'Ótimo',4:'Bom',3:'Ainda serve',2:'Já não está bom',1:'Descartar'};
+var HEX=/^#[0-9a-f]{6}$/i;
+var LS='meus-esmaltes.v1';
+
+/* ---------- cor ---------- */
+function hexToRgb(h){var n=parseInt(h.slice(1),16);return [n>>16&255,n>>8&255,n&255]}
+function rgbToHex(r,g,b){return '#'+[r,g,b].map(function(v){return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')}).join('')}
+function rgbToHsl(r,g,b){
+  r/=255;g/=255;b/=255;
+  var mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,l=(mx+mn)/2,h=0,s=0;
+  if(d){
+    s=d/(1-Math.abs(2*l-1));
+    if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;
+    h*=60;if(h<0)h+=360;
+  }
+  return [h,s,l];
+}
+function rgbToLab(r,g,b){
+  function f(v){v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+  var R=f(r),G=f(g),B=f(b);
+  var X=(R*0.4124+G*0.3576+B*0.1805)/0.95047,Y=R*0.2126+G*0.7152+B*0.0722,Z=(R*0.0193+G*0.1192+B*0.9505)/1.08883;
+  function t(v){return v>0.008856?Math.cbrt(v):7.787*v+16/116}
+  var fx=t(X),fy=t(Y),fz=t(Z);
+  return [116*fy-16,500*(fx-fy),200*(fy-fz)];
+}
+function dE(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])}
+var labCache={};
+function labOf(hex){var k=hex.toLowerCase();if(!labCache[k]){var c=hexToRgb(k);labCache[k]=rgbToLab(c[0],c[1],c[2])}return labCache[k]}
+function lightOf(hex){var c=hexToRgb(hex);return rgbToHsl(c[0],c[1],c[2])[2]}
+
+function finList(v){
+  var a=Array.isArray(v)?v:(v?[v]:[]),out=[];
+  a.forEach(function(x){if(ALL_FIN.indexOf(x)>=0&&out.indexOf(x)<0)out.push(x)});
+  return out;
+}
+function primaryFinish(fl){
+  for(var i=0;i<FIN_PRIO.length;i++)if(fl.indexOf(FIN_PRIO[i])>=0)return FIN_PRIO[i];
+  return fl.indexOf('Transparente')>=0?'Transparente':'Cremoso';
+}
+function isClear(hex){var c=hexToRgb(hex),q=rgbToHsl(c[0],c[1],c[2]);return q[1]<0.14&&q[2]>0.78}
+function isClearItem(it){return it.finishes.indexOf('Transparente')>=0&&isClear(it.hex)}
+function classify(hex,finish){
+  var fl=finList(finish);
+  if(fl.indexOf('Transparente')>=0&&isClear(hex))return 'Transparente';
+  var c=hexToRgb(hex),hsl=rgbToHsl(c[0],c[1],c[2]),h=hsl[0],s=hsl[1],l=hsl[2];
+  if(l<0.13)return 'Preto';
+  if(l>0.9&&s<0.5)return 'Branco';
+  var pf=primaryFinish(fl);
+  var metal=pf==='Metálico'||pf==='Glitter'||pf==='Perolado';
+  if(s<0.12||(metal&&s<0.3&&l>0.6))return l<0.3?'Preto':'Cinza e prata';
+  if(metal&&h>=25&&h<=55&&s>=0.3&&l>=0.35&&l<=0.78)return 'Dourado';
+  if(h>=10&&h<50&&l<0.42&&s>=0.2)return 'Marrom';
+  if(h>=10&&h<50&&s<0.5&&l>=0.62)return 'Nude e bege';
+  if(h>=345||h<10){if(l<0.3)return 'Vinho';if(l>0.72)return 'Rosa';return 'Vermelho'}
+  if(h<40)return 'Coral e laranja';
+  if(h<70)return 'Amarelo';
+  if(h<170)return 'Verde';
+  if(h<(l>0.62?235:255))return 'Azul';
+  if(h<300)return 'Roxo e lilás';
+  if(l<0.28)return 'Vinho';
+  return 'Rosa';
+}
+function normHex(v){
+  v=String(v||'').trim().replace(/^#/,'');
+  if(/^[0-9a-f]{3}$/i.test(v))v=v.split('').map(function(x){return x+x}).join('');
+  return /^[0-9a-f]{6}$/i.test(v)?'#'+v.toLowerCase():null;
+}
+
+/* ---------- desenho da unha-amostra ---------- */
+var gid=0;
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var SHAPE='M8 24C8 11 17 4 30 4s22 7 22 20v32c0 14-9 21-22 21S8 70 8 56Z';
+function nailSVG(hex,finish){
+  if(!HEX.test(hex))hex='#cccccc';
+  var fl=finList(finish);if(!fl.length)fl=['Cremoso'];
+  var bases=fl.filter(function(x){return FIN_PRIO.indexOf(x)>=0});
+  var sheer=fl.indexOf('Transparente')>=0;
+  finish=bases.length?primaryFinish(bases):(sheer?'Transparente':'Cremoso');
+  var op=sheer?(isClear(hex)?.28:.6):1;
+  var id='g'+(gid++);
+  var gloss=function(o){return '<rect x="14" y="13" width="5" height="38" rx="2.5" fill="#fff" opacity="'+o+'"/>'};
+  var shade='<linearGradient id="'+id+'s" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient><rect width="60" height="80" fill="url(#'+id+'s)"/>';
+  var base='<path d="'+SHAPE+'" fill="'+hex+'"'+(op<1?' fill-opacity="'+op+'"':'')+'/>',extra='';
+  if(finish==='Transparente'){
+    extra=gloss(.8);
+  }else if(finish==='Fosco'){
+    extra=shade;
+  }else if(finish==='Perolado'){
+    extra='<radialGradient id="'+id+'r" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><rect width="60" height="80" fill="url(#'+id+'r)"/>'+shade+gloss(.4);
+  }else if(finish==='Metálico'){
+    extra='<linearGradient id="'+id+'m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#000" stop-opacity=".28"/><stop offset=".85" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient><rect width="60" height="80" fill="url(#'+id+'m)"/>'+gloss(.35);
+  }else if(finish==='Holográfico'){
+    extra='<linearGradient id="'+id+'h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5ea8" stop-opacity=".5"/><stop offset=".25" stop-color="#ffd45e" stop-opacity=".5"/><stop offset=".5" stop-color="#5effa8" stop-opacity=".5"/><stop offset=".75" stop-color="#5ec8ff" stop-opacity=".5"/><stop offset="1" stop-color="#b45eff" stop-opacity=".5"/></linearGradient><rect width="60" height="80" fill="url(#'+id+'h)"/>'+gloss(.4);
+  }else if(finish==='Glitter'){
+    var r=rng(parseInt(hex.slice(1),16)||1),sp='';
+    for(var i=0;i<46;i++){
+      var cx=(9+r()*42).toFixed(1),cy=(6+r()*70).toFixed(1),rad=(.6+r()*1.5).toFixed(2);
+      var col=i%3===0?'#FFF3C4':(i%3===1?'#FFFFFF':'#E6E9F2');
+      sp+='<circle cx="'+cx+'" cy="'+cy+'" r="'+rad+'" fill="'+col+'" opacity="'+(.55+r()*.45).toFixed(2)+'"/>';
+    }
+    extra=shade+sp+gloss(.3);
+  }else{
+    extra=shade+gloss(.5);
+  }
+  return '<svg class="nail" viewBox="0 0 60 80" aria-hidden="true" focusable="false"><defs><clipPath id="'+id+'c"><path d="'+SHAPE+'"/></clipPath></defs><g clip-path="url(#'+id+'c)">'+base+extra+'</g><path d="'+SHAPE+'" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="1"/></svg>';
+}
+function nailEl(hex,finish){var t=document.createElement('template');t.innerHTML=nailSVG(hex,finish);return t.content.firstChild}
+var STAR='M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.5 6 20.9l1.3-6.7-5-4.7 6.8-.8z';
+function starsEl(n){
+  var p='';for(var i=0;i<5;i++)p+='<path class="'+(i<n?'on':'off')+'" transform="translate('+(i*24)+' 0)" d="'+STAR+'"/>';
+  var t=document.createElement('template');
+  t.innerHTML='<svg class="stars" viewBox="0 0 120 24" role="img" aria-label="Estado: '+n+' de 5">'+p+'</svg>';
+  return t.content.firstChild;
+}
+
+/* ---------- utilidades de DOM ---------- */
+function h(tag,props){
+  var e=document.createElement(tag);
+  if(props)for(var k in props){
+    var v=props[k];if(v==null||v===false)continue;
+    if(k==='class')e.className=v;
+    else if(k==='text')e.textContent=v;
+    else if(k==='style')e.style.cssText=v;
+    else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);
+    else e.setAttribute(k,v===true?'':v);
+  }
+  for(var i=2;i<arguments.length;i++){
+    var kids=[].concat(arguments[i]);
+    for(var j=0;j<kids.length;j++){var c=kids[j];if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}
+  }
+  return e;
+}
+function $(id){return document.getElementById(id)}
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function newId(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+var toastT;
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show')},2600)}
+function plural(n,a,b){return n+' '+(n===1?a:b)}
+
+/* ---------- estado ---------- */
+var S={items:[],mode:'loading',ready:false,q:'',fam:'',estado:'',brand:'',sort:'cor',tab:'colecao',palette:[],refCanvas:null,sample:null,aiCtl:null,loadNote:'',refs:[],refsReady:false,refSort:'facil',refShow:'',usage:null,lockClose:false,assets:null,assetsChecked:false,anCtl:null,analyzing:null,imgMax:6};
+var col=null,refCol=null;
+
+function normalize(id,d){
+  d=d||{};
+  var hex=normHex(d.hex)||'#cccccc';
+  var fl=finList(d.finishes&&d.finishes.length?d.finishes:d.finish);if(!fl.length)fl=['Cremoso'];
+  var finish=primaryFinish(fl);
+  var fam=(d.famAuto===false&&FAM_NAMES.indexOf(d.family)>=0)?d.family:classify(hex,fl);
+  var un=Math.round(Number(d.unit));if(!(un>=1&&un<=9))un=1;
+  var st=Math.round(Number(d.stars));if(!(st>=1&&st<=5))st=4;
+  return {id:id,name:String(d.name||'Sem nome'),brand:String(d.brand||''),hex:hex,finish:finish,finishes:fl,unit:un,family:fam,famAuto:d.famAuto!==false,stars:st,notes:String(d.notes||''),example:!!d.example,createdAt:Number(d.createdAt)||0};
+}
+function toData(it){return {name:it.name,brand:it.brand,hex:it.hex,finish:it.finish,finishes:it.finishes,unit:it.unit||1,family:it.family,famAuto:it.famAuto,stars:it.stars,notes:it.notes,example:!!it.example,createdAt:it.createdAt||Date.now()}}
+
+function persistLocal(){try{localStorage.setItem(LS,JSON.stringify(S.items.map(function(it){var o=toData(it);o.id=it.id;return o})))}catch(e){}}
+function loadLocal(){
+  try{var raw=localStorage.getItem(LS);if(raw){var a=JSON.parse(raw);if(Array.isArray(a))return a.map(function(o){return normalize(String(o.id||newId()),o)})}}catch(e){}
+  return [];
+}
+function useLocal(note){
+  S.mode='local';S.items=loadLocal();S.ready=true;
+  S.loadNote=note||'Seus esmaltes estão sendo salvos só neste aparelho.';
+  onItems();
+}
+function initStore(){
+  var timer=setTimeout(function(){
+    if(!S.ready){S.ready=true;S.loadNote='Ainda não consegui carregar sua coleção. Confira a conexão.';onItems()}
+  },12000);
+  (async function(){
+    try{
+      var cl=window.claude;
+      var db=cl&&cl.use?await cl.use('db'):null;
+      var user=cl&&cl.use?await cl.use('user'):null;
+      var uid=user?await user.id():null;
+      if(db&&uid){
+        col=db.collection('data/users/'+uid);
+        refCol=db.doc('data/users/'+uid+'/profile').collection('refs');
+        refCol.onSnapshot(function(snap){
+          S.refs=snap.docs.map(function(dd){return normRef(dd.id,dd.data())}).filter(Boolean);
+          S.refsReady=true;renderRefs();maybeAuto();
+        },function(){S.refsReady=true;renderRefs()});
+        S.mode='db';
+        col.onSnapshot(function(snap){
+          clearTimeout(timer);
+          S.items=snap.docs.map(function(d){return normalize(d.id,d.data())});
+          S.ready=true;S.loadNote='';onItems();
+        },function(){
+          clearTimeout(timer);
+          if(!S.items.length)useLocal('Não consegui acessar o armazenamento. Mostrando o que está salvo neste aparelho.');
+        });
+        return;
+      }
+    }catch(e){}
+    clearTimeout(timer);
+    useLocal();
+  })();
+}
+async function saveItem(it){
+  if(S.mode==='db'){await col.doc(it.id).set(toData(it));return}
+  var i=S.items.findIndex(function(x){return x.id===it.id});
+  if(i>=0)S.items[i]=it;else S.items.push(it);
+  persistLocal();onItems();
+}
+async function removeItem(id){
+  if(S.mode==='db'){await col.doc(id).delete();return}
+  S.items=S.items.filter(function(x){return x.id!==id});
+  persistLocal();onItems();
+}
+
+/* ---------- coleção: filtros, ordem e desenho ---------- */
+function visible(){
+  var q=norm(S.q);
+  var a=S.items.filter(function(it){
+    if(S.fam&&it.family!==S.fam)return false;
+    if(S.brand&&it.brand!==S.brand)return false;
+    if(S.estado==='otimo'&&it.stars<4)return false;
+    if(S.estado==='atencao'&&it.stars>2)return false;
+    if(q&&norm([it.name,it.brand,it.finishes.join(' '),it.family,it.notes,it.unit>1?it.unit+'a unidade':''].join(' ')).indexOf(q)<0)return false;
+    return true;
+  });
+  var pt=function(x,y){return String(x).localeCompare(String(y),'pt-BR')};
+  var fi=function(it){return FAM_NAMES.indexOf(it.family)};
+  a.sort(function(x,y){
+    if(S.sort==='nome')return pt(x.name,y.name);
+    if(S.sort==='marca')return pt(x.brand||'~',y.brand||'~')||pt(x.name,y.name);
+    if(S.sort==='melhor')return y.stars-x.stars||pt(x.name,y.name);
+    if(S.sort==='pior')return x.stars-y.stars||pt(x.name,y.name);
+    return fi(x)-fi(y)||lightOf(x.hex)-lightOf(y.hex)||pt(x.name,y.name);
+  });
+  return a;
+}
+function card(it){
+  var stage=h('div',{class:'stage',style:'--tint:'+it.hex},nailEl(it.hex,it.finishes),
+    h('span',{class:'sp s3','aria-hidden':'true'},orn('moon','fill')),h('span',{class:'sp s1','aria-hidden':'true'},orn('sparkle','fill')),h('span',{class:'sp s2','aria-hidden':'true'},orn('sparkle','fill')),
+    it.stars<=2?h('span',{class:'pill warn',text:'Atenção'}):null,
+    it.unit>1?h('span',{class:'pill unit',text:it.unit+'ª unidade'}):null,
+    it.example?h('span',{class:'pill ex',text:'Exemplo'}):null);
+  return h('button',{class:'card',type:'button','aria-label':it.name+(it.brand?', '+it.brand:'')+'. '+ESTADO[it.stars],onclick:function(e){openSheet(it,e.currentTarget)}},
+    stage,
+    h('div',{class:'info'},
+      h('strong',{text:it.name}),
+      h('span',{class:'brand',text:it.brand||'Sem marca'}),
+      h('div',{class:'meta'},starsEl(it.stars),h('span',{class:'fin',text:it.finishes.join(' · ')}))));
+}
+function renderTiles(){
+  var n=S.items.length,great=S.items.filter(function(i){return i.stars>=4}).length,att=S.items.filter(function(i){return i.stars<=2}).length;
+  var box=$('tiles');box.textContent='';
+  var mk=function(num,label,key,cls,icon){
+    return h('button',{class:'tile '+(cls||''),type:'button','aria-pressed':String(S.estado===key),onclick:function(){S.estado=(S.estado===key?'':key);render()}},
+      orn(icon),h('b',{text:String(num)}),h('span',{text:label}));
+  };
+  box.append(
+    h('button',{class:'tile',type:'button','aria-pressed':String(S.estado===''),onclick:function(){S.estado='';render()}},orn('wheel'),h('b',{text:String(n)}),h('span',{text:'No total'})),
+    mk(great,'Ótimos ou bons','otimo','','sun'),
+    mk(att,'Pedem atenção','atencao','warn','moon'));
+}
+function renderChips(){
+  var box=$('chips');box.textContent='';
+  var counts={};S.items.forEach(function(it){counts[it.family]=(counts[it.family]||0)+1});
+  box.append(h('button',{class:'chip',type:'button','aria-pressed':String(S.fam===''),onclick:function(){S.fam='';render()}},'Todas ',h('em',{text:String(S.items.length)})));
+  FAM_NAMES.forEach(function(f){
+    if(!counts[f])return;
+    box.append(h('button',{class:'chip',type:'button','aria-pressed':String(S.fam===f),onclick:function(){S.fam=(S.fam===f?'':f);render()}},
+      h('i',{style:'background:'+FAM_DOT[f]}),f,' ',h('em',{text:String(counts[f])})));
+  });
+}
+function rebuildBrands(){
+  var sel=$('brandSel'),brands=[];
+  S.items.forEach(function(it){if(it.brand&&brands.indexOf(it.brand)<0)brands.push(it.brand)});
+  brands.sort(function(a,b){return a.localeCompare(b,'pt-BR')});
+  if(S.brand&&brands.indexOf(S.brand)<0)S.brand='';
+  sel.textContent='';
+  sel.append(h('option',{value:'',text:'Todas'}));
+  brands.forEach(function(b){sel.append(h('option',{value:b,text:b}))});
+  sel.value=S.brand;
+}
+function renderList(){
+  var box=$('list');box.textContent='';
+  if(!S.ready){box.append(h('div',{class:'skeleton','aria-hidden':'true'},h('div'),h('div'),h('div'),h('div')));return}
+  if(!S.items.length){
+    var rb=h('div',{class:'rainbow','aria-hidden':'true'});
+    [['#D6213B','Cremoso'],['#F26B4A','Cremoso'],['#E8B730','Metálico'],['#3E9B6B','Perolado'],['#3A6FD8','Cremoso'],['#8E5BD0','Glitter'],['#EE6FA8','Cremoso']].forEach(function(c){rb.append(nailEl(c[0],c[1]))});
+    box.append(h('div',{class:'empty'},rb,
+      h('h2',{text:'Comece sua coleção'}),
+      h('p',{text:'Cadastre cada esmalte com cor, marca e estrelinhas de conservação. Depois é só filtrar e achar.'}),
+      h('div',{class:'row'},
+        h('button',{class:'btn primary',type:'button',onclick:function(){openSheet(null)}},'Adicionar o primeiro'),
+        S.sample?h('button',{class:'btn',type:'button',onclick:function(){$('batchFile').click()}},'Cadastrar várias fotos'):null,
+        h('button',{class:'btn',type:'button',onclick:addExamples},'Ver com exemplos'))));
+    return;
+  }
+  var list=visible();
+  var hasEx=S.items.some(function(i){return i.example});
+  if(hasEx)box.append(h('div',{style:'display:flex;justify-content:flex-end'},h('button',{class:'linkbtn',type:'button',onclick:removeExamples},'Remover os exemplos')));
+  if(!list.length){
+    box.append(h('div',{class:'empty'},h('h2',{text:'Nenhum esmalte aqui'}),h('p',{text:'Nada bate com esses filtros.'}),
+      h('button',{class:'btn',type:'button',onclick:function(){S.q='';S.fam='';S.brand='';S.estado='';$('q').value='';rebuildBrands();render()}},'Limpar filtros')));
+    return;
+  }
+  var groups=[];
+  if(S.sort==='cor'||S.sort==='marca'){
+    var map={};
+    list.forEach(function(it){
+      var k=S.sort==='cor'?it.family:(it.brand||'Sem marca');
+      if(!map[k]){map[k]={key:k,items:[]};groups.push(map[k])}
+      map[k].items.push(it);
+    });
+  }else groups.push({key:'',items:list});
+  groups.forEach(function(g){
+    var sec=h('section',{class:'group'});
+    if(g.key){
+      sec.append(h('h2',null,S.sort==='cor'?h('i',{style:'background:'+FAM_DOT[g.key]}):null,g.key,' ',(S.sort==='cor'&&FAM_EPI[g.key])?h('span',{class:'epi',text:FAM_EPI[g.key]}):null,h('small',{text:String(g.items.length)})));
+    }
+    sec.append(h('div',{class:'grid'},g.items.map(function(it,ix){var c=card(it);c.style.setProperty('--i',String(Math.min(ix,16)));return c})));
+    box.append(sec);
+  });
+}
+function render(){
+  var n=S.items.length,brands={};S.items.forEach(function(i){if(i.brand)brands[i.brand]=1});
+  var nb=Object.keys(brands).length;
+  $('sub').textContent=!S.ready?'Carregando sua coleção':(n?plural(n,'esmalte','esmaltes')+(nb?' de '+plural(nb,'marca','marcas'):''):'Nenhum esmalte ainda');
+  var note=$('note');note.hidden=!S.loadNote;note.textContent=S.loadNote;
+  renderTiles();renderChips();renderList();
+}
+function onItems(){rebuildBrands();render();renderRefs()}
+
+async function addExamples(){
+  var ex=[
+    ['Vermelho Cereja','Marca A','#B3122B','Cremoso',5],['Rosa Chiclete','Marca A','#F27BB0','Cremoso',4],
+    ['Nude Seda','Marca B','#E3C2B0','Cremoso',5],['Vinho Noite','Marca B','#5A1230','Cremoso',3],
+    ['Azul Oceano','Marca A','#2C5FB8','Perolado',4],['Verde Esmeralda','Marca B','#1F7A5A','Metálico',5],
+    ['Dourado Solar','Marca A','#D4AF37','Metálico',2],['Lilás Névoa','Marca B','#B7A1E0','Perolado',4],
+    ['Chuva de Prata','Marca A','#C8CCD6','Glitter',3],['Branco Neve','Marca B','#F8F6F4','Cremoso',4]
+  ];
+  try{
+    for(var i=0;i<ex.length;i++){
+      var e=ex[i];
+      await saveItem({id:newId(),name:e[0],brand:e[1],hex:e[2],finish:e[3],finishes:[e[3]],family:classify(e[2],e[3]),famAuto:true,stars:e[4],notes:'',example:true,createdAt:Date.now()+i});
+    }
+    toast('Exemplos adicionados');
+  }catch(err){toast('Não consegui salvar os exemplos')}
+}
+async function removeExamples(){
+  var ids=S.items.filter(function(i){return i.example}).map(function(i){return i.id});
+  try{for(var i=0;i<ids.length;i++)await removeItem(ids[i]);toast('Exemplos removidos')}catch(e){toast('Não consegui remover')}
+}
+
+/* ---------- painel de cadastro e edição ---------- */
+var openerEl=null;
+function closeSheet(){
+  if(S.lockClose){toast('Aguarde terminar de salvar');return}
+  if(S.aiCtl)try{S.aiCtl.abort()}catch(e){}
+  if(onSheetClose){var oc=onSheetClose;onSheetClose=null;try{oc()}catch(e){}}
+  var b=document.querySelector('.backdrop');if(b)b.remove();
+  document.documentElement.classList.remove('lock');
+  document.removeEventListener('keydown',onKey);
+  if(openerEl&&document.contains(openerEl))try{openerEl.focus()}catch(e){}
+  openerEl=null;
+}
+function onKey(e){if(e.key==='Escape')closeSheet()}
+async function fileToCanvas(file,max,maxPx){
+  var bmp;
+  try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}
+  catch(e){
+    bmp=await new Promise(function(res,rej){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){res(im)};im.onerror=rej;im.src=u});
+  }
+  var w=bmp.width||bmp.naturalWidth,hh=bmp.height||bmp.naturalHeight,sc=Math.min(1,max/Math.max(w,hh));
+  if(maxPx)sc=Math.min(sc,Math.sqrt(maxPx/(w*hh)));
+  var cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(w*sc));cv.height=Math.max(1,Math.round(hh*sc));
+  cv.getContext('2d',{willReadFrequently:true}).drawImage(bmp,0,0,cv.width,cv.height);
+  return cv;
+}
+function sampleCanvas(cv,ev,el){
+  var rect=(el||cv).getBoundingClientRect();
+  var x=Math.round((ev.clientX-rect.left)*cv.width/rect.width),y=Math.round((ev.clientY-rect.top)*cv.height/rect.height);
+  var R=3,x0=Math.max(0,x-R),y0=Math.max(0,y-R),w=Math.min(cv.width-x0,R*2+1),hh=Math.min(cv.height-y0,R*2+1);
+  if(w<1||hh<1)return null;
+  var d=cv.getContext('2d',{willReadFrequently:true}).getImageData(x0,y0,w,hh).data,r=0,g=0,b=0,n=0;
+  for(var i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];n++}
+  return {hex:rgbToHex(r/n,g/n,b/n),px:ev.clientX-rect.left,py:ev.clientY-rect.top};
+}
+
+function openSheet(item,opener){
+  if(document.querySelector('.backdrop'))return;
+  openerEl=opener||document.activeElement;
+  var isNew=!item;
+  var d=item?Object.assign({},item):{id:newId(),name:'',brand:'',hex:'#d94a8c',finish:'Cremoso',finishes:['Cremoso'],unit:1,family:'',famAuto:true,stars:4,notes:'',example:false,createdAt:Date.now()};
+  d.finishes=finList(d.finishes&&d.finishes.length?d.finishes:d.finish);d.unit=d.unit||1;
+  if(isNew)d.family=classify(d.hex,d.finishes);
+
+  var previewBox=h('div',{class:'preview'});
+  var famSel=h('select',{id:'f-fam'},FAM_NAMES.map(function(f){return h('option',{value:f,text:f})}));
+  var nameIn=h('input',{id:'f-name',type:'text',value:d.name,placeholder:'Ex.: Rosa Chiclete',autocomplete:'off',maxlength:'80'});
+  var nameErr=h('span',{class:'err',hidden:true,text:'Dê um nome ao esmalte.'});
+  var brandIn=h('input',{id:'f-brand',type:'text',value:d.brand,placeholder:'Ex.: Risqué',autocomplete:'off',maxlength:'60',list:'brandlist'});
+  var brandList=h('datalist',{id:'brandlist'});
+  var seen={};S.items.forEach(function(i){if(i.brand&&!seen[i.brand]){seen[i.brand]=1;brandList.append(h('option',{value:i.brand}))}});
+  var colorIn=h('input',{id:'f-color',type:'color',value:d.hex,'aria-label':'Escolher cor'});
+  var hexIn=h('input',{id:'f-hex',type:'text',hidden:true,value:d.hex,maxlength:'7',autocomplete:'off','aria-label':'Código da cor',style:'text-transform:lowercase'});
+  var photoArea=h('div',{class:'photoarea',hidden:true});
+  var fileIn=h('input',{type:'file',accept:'image/*',hidden:true});
+  var notesIn=h('textarea',{id:'f-notes',maxlength:'300',placeholder:'Ex.: seca rápido, já está um pouco grosso'});
+  notesIn.value=d.notes;
+  var finishBox=h('div',{class:'opts',role:'group','aria-label':'Acabamento'});
+  var specBox=h('div',{class:'opts',role:'group','aria-label':'Especial'});
+  var unitSel=h('select',{id:'f-unit'},[1,2,3,4,5].map(function(n){return h('option',{value:String(n),text:n===1?'1ª (única ou a primeira)':n+'ª unidade'})}));
+  unitSel.value=String(Math.min(5,d.unit));
+  unitSel.addEventListener('change',function(){d.unit=Number(unitSel.value)});
+  var starBox=h('div',{class:'starpick',role:'group','aria-label':'Estado de conservação'});
+  var starLbl=h('span',{class:'starlabel'});
+
+  function refresh(){
+    if(d.famAuto)d.family=classify(d.hex,d.finishes);
+    famSel.value=d.family;
+    previewBox.textContent='';
+    previewBox.style.setProperty('--tint',d.hex);
+    previewBox.append(nailEl(d.hex,d.finishes),h('div',{class:'pv'},
+      h('strong',{text:d.name.trim()||'Novo esmalte'}),
+      h('span',{text:[d.brand.trim(),d.finishes.join(' + '),d.family,d.unit>1?d.unit+'ª unidade':''].filter(Boolean).join(' · ')})));
+    colorIn.value=d.hex;
+    if(document.activeElement!==hexIn)hexIn.value=d.hex;
+    [finishBox,specBox].forEach(function(bx){Array.prototype.forEach.call(bx.children,function(b){b.setAttribute('aria-pressed',String(d.finishes.indexOf(b.dataset.v)>=0))})});
+    Array.prototype.forEach.call(starBox.children,function(b){b.classList.toggle('on',Number(b.dataset.v)<=d.stars)});
+    starLbl.textContent=ESTADO[d.stars];
+  }
+  function togFin(f){var i=d.finishes.indexOf(f);if(i>=0)d.finishes.splice(i,1);else d.finishes.push(f);d.finish=primaryFinish(d.finishes);refresh()}
+  FINISHES.forEach(function(f){finishBox.append(h('button',{class:'opt',type:'button','data-v':f,text:f,onclick:function(){togFin(f)}}))});
+  SPECIALS.forEach(function(f){specBox.append(h('button',{class:'opt',type:'button','data-v':f,text:f,onclick:function(){togFin(f)}}))});
+  for(var i=1;i<=5;i++)(function(n){
+    var b=h('button',{type:'button','data-v':String(n),'aria-label':n+(n===1?' estrela':' estrelas')+': '+ESTADO[n],onclick:function(){d.stars=n;refresh()}});
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+STAR+'"/></svg>';
+    starBox.append(b);
+  })(i);
+
+  nameIn.addEventListener('input',function(){d.name=nameIn.value;nameErr.hidden=true;refresh()});
+  brandIn.addEventListener('input',function(){d.brand=brandIn.value;refresh()});
+  colorIn.addEventListener('input',function(){d.hex=colorIn.value.toLowerCase();refresh()});
+  hexIn.addEventListener('input',function(){var v=normHex(hexIn.value);if(v){d.hex=v;refresh()}});
+  hexIn.addEventListener('blur',function(){hexIn.value=d.hex});
+  famSel.addEventListener('change',function(){d.family=famSel.value;d.famAuto=false;refresh()});
+  notesIn.addEventListener('input',function(){d.notes=notesIn.value});
+
+  function showPhoto(cv){
+    var wrap=h('div',{class:'canvaswrap'},cv);
+    var ring=h('span',{class:'ring',hidden:true});wrap.append(ring);
+    cv.addEventListener('click',function(ev){
+      var s=sampleCanvas(cv,ev);if(!s)return;
+      d.hex=s.hex;ring.hidden=false;ring.style.left=s.px+'px';ring.style.top=s.py+'px';refresh();
+    });
+    photoArea.textContent='';
+    photoArea.append(h('span',{class:'hint',text:'Se a cor não ficou igual, toque na foto em cima do esmalte.'}),wrap);
+    photoArea.hidden=false;
+    try{photoArea.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}
+  }
+  fileIn.addEventListener('change',async function(){
+    var f=fileIn.files&&fileIn.files[0];fileIn.value='';if(!f)return;
+    try{showPhoto(await fileToCanvas(f,1024))}catch(e){toast('Não consegui abrir essa foto')}
+  });
+
+  /* preencher tudo a partir da foto do frasco */
+  var aiMsg=h('p',{class:'hint',role:'status','aria-live':'polite'});
+  var scanIn=h('input',{type:'file',accept:'image/*',hidden:true});
+  var scanBtn=h('button',{class:'btn primary',type:'button',text:'Preencher com uma foto',onclick:function(){scanIn.click()}});
+  function applyScan(r){
+    if(!r||typeof r!=='object'){aiMsg.textContent='Não consegui entender a foto. Tente com mais luz e o rótulo à mostra.';return}
+    var got=[],nm=String(r.nome||'').trim().slice(0,80),br=String(r.marca||'').trim().slice(0,60),hx=normHex(r.hex);
+    if(nm){d.name=nm;nameIn.value=nm;nameErr.hidden=true;got.push('nome')}
+    if(br){d.brand=br;brandIn.value=br;got.push('marca')}
+    if(hx){d.hex=hx;got.push('cor')}
+    var fa=[];if(FINISHES.indexOf(r.acabamento)>=0)fa.push(r.acabamento);
+    (Array.isArray(r.especial)?r.especial:[]).forEach(function(x){if(SPECIALS.indexOf(x)>=0&&fa.indexOf(x)<0)fa.push(x)});
+    if(fa.length){d.finishes=fa;d.finish=primaryFinish(fa);got.push('acabamento')}
+    refresh();
+    var msg=got.length?'Preenchi: '+got.join(', ')+'. Confira antes de salvar.':'Não consegui ler nada nessa foto. Tente com mais luz e o rótulo à mostra.';
+    if(got.length&&!nm)msg+=' O nome não ficou legível, escreva na mão.';
+    if(hx)msg+=' Se a cor não ficou igual, toque na foto em cima do esmalte.';
+    if(r.observacao&&String(r.observacao).trim())msg+=' '+String(r.observacao).trim();
+    aiMsg.textContent=msg;
+  }
+  scanIn.addEventListener('change',async function(){
+    var f=scanIn.files&&scanIn.files[0];scanIn.value='';if(!f||!S.sample)return;
+    var cv;
+    try{cv=await fileToCanvas(f,1024)}catch(e){toast('Não consegui abrir essa foto');return}
+    showPhoto(cv);
+    scanBtn.disabled=true;scanBtn.textContent='Lendo a foto...';aiMsg.textContent='';
+    try{
+      var blob=await new Promise(function(r){cv.toBlob(r,'image/jpeg',0.88)});
+      if(!blob)throw {code:'image_rejected'};
+      var known=Object.keys(seen);
+      var prompt='A imagem é uma foto de um frasco de esmalte (às vezes só o rótulo ou a tampa). Leia o rótulo e identifique o esmalte.\n'
+        +(known.length?'Marcas que a pessoa já cadastrou: '+JSON.stringify(known)+'. Se a marca da foto for uma delas, use exatamente essa grafia.\n':'')
+        +'Responda em português do Brasil, só com um objeto JSON:\n'
+        +'{"nome":"nome da cor como escrito no rótulo, ou string vazia se não der para ler","marca":"marca, ou string vazia","hex":"#rrggbb da cor real do esmalte (o líquido ou a tampa colorida, nunca o fundo, a mão ou o rótulo)","acabamento":"um destes: Cremoso, Perolado, Metálico, Glitter, Holográfico, Fosco, Transparente","especial":["só se o frasco ou a caixa indicarem claramente, entre: Muda de cor, Magnético, Com cheirinho, Neon, Efeito gel; senão deixe vazio"],"observacao":"uma frase curta, só se algo importante atrapalhou (reflexo, rótulo cortado, vários frascos na foto)"}\n'
+        +'Cuidado com os tons frios: lilás, lavanda e roxo claro são azul-arroxeados e não são azul. O hex de um lilás tem vermelho e azul altos e verde mais baixo (por exemplo #b7a1e0).\n'
+        +'Não invente: se não conseguir ler o nome ou a marca, deixe vazio.';
+      applyScan(await S.sample.json(prompt,{images:[blob],modelTier:'default',cache:false}));
+    }catch(e){aiMsg.textContent=aiError(e)}
+    finally{scanBtn.disabled=false;scanBtn.textContent='Preencher com outra foto'}
+  });
+  var batchIn=h('input',{type:'file',accept:'image/*',multiple:true,hidden:true});
+  batchIn.addEventListener('change',function(){var fs=Array.prototype.slice.call(batchIn.files||[]);batchIn.value='';if(fs.length){closeSheet();openBatch(fs)}});
+  var scanCard=S.sample?h('div',{class:'scan'},
+    h('strong',{text:'Tire uma foto do frasco'}),
+    h('p',{class:'hint',text:'O Claude lê o rótulo e preenche nome, marca, cor e acabamento. Funciona melhor com o rótulo de frente e boa luz.'}),
+    scanBtn,scanIn,
+    h('button',{class:'btn',type:'button',text:'Cadastrar vários de uma vez',onclick:function(){batchIn.click()}}),batchIn,
+    aiMsg):null;
+
+  var delBtn=null;
+  if(!isNew){
+    var armed=false,t;
+    delBtn=h('button',{class:'btn danger',type:'button',text:'Excluir',onclick:async function(){
+      if(!armed){armed=true;delBtn.textContent='Confirmar exclusão';delBtn.classList.add('sure');t=setTimeout(function(){armed=false;delBtn.textContent='Excluir';delBtn.classList.remove('sure')},4000);return}
+      clearTimeout(t);delBtn.disabled=true;
+      try{await removeItem(d.id);closeSheet();toast('Esmalte excluído')}catch(e){delBtn.disabled=false;toast('Não consegui excluir')}
+    }});
+  }
+  var saveBtn=h('button',{class:'btn primary grow',type:'button',text:'Salvar',onclick:async function(){
+    d.name=nameIn.value.trim();d.brand=brandIn.value.trim();d.notes=notesIn.value.trim();
+    if(!d.name){nameErr.hidden=false;nameIn.focus();return}
+    saveBtn.disabled=true;
+    try{
+      await saveItem(normalize(d.id,Object.assign({},d,{createdAt:d.createdAt||Date.now()})));
+      closeSheet();toast(isNew?'Esmalte adicionado':'Alterações salvas');
+    }catch(e){saveBtn.disabled=false;toast('Não consegui salvar. Tente de novo.')}
+  }});
+
+  var sheet=h('div',{class:'sheet',role:'dialog','aria-modal':'true','aria-labelledby':'sheet-title',tabindex:'-1'},
+    h('div',{class:'sheet-head'},h('h2',{id:'sheet-title',text:isNew?'Novo esmalte':'Editar esmalte'}),
+      h('button',{class:'x',type:'button','aria-label':'Fechar',onclick:closeSheet})),
+    scanCard,
+    previewBox,
+    h('div',{class:'field'},h('label',{for:'f-name',text:'Nome'}),nameIn,nameErr),
+    h('div',{class:'field'},h('label',{for:'f-brand',text:'Marca'}),brandIn,brandList),
+    h('div',{class:'field'},h('label',{for:'f-color',text:'Cor'}),
+      h('div',{class:'colorrow'},colorIn,hexIn,h('button',{class:'btn small',type:'button',text:'Pegar de uma foto',onclick:function(){fileIn.click()}})),
+      fileIn,scanCard?null:photoArea),
+    h('div',{class:'field'},h('label',{for:'f-fam',text:'Classificação por cor'}),famSel,h('span',{class:'hint',text:'Sugerida pela cor. Mude se quiser.'})),
+    h('div',{class:'field'},h('span',{class:'lbl',text:'Acabamento'}),finishBox,h('span',{class:'hint',text:'Pode marcar mais de um. Ex.: um vermelho escuro com transparência.'})),
+    h('div',{class:'field'},h('span',{class:'lbl',text:'Especial'}),specBox,h('span',{class:'hint',text:'Muda de cor, magnético, com cheirinho e outros.'})),
+    h('div',{class:'field'},h('label',{for:'f-unit',text:'Unidade'}),unitSel,h('span',{class:'hint',text:'Tem 2 frascos desse esmalte? Cadastre um de cada e marque a 2ª unidade no segundo.'})),
+    h('div',{class:'field'},h('span',{class:'lbl',text:'Estado do esmalte'}),h('div',{style:'display:flex;align-items:center;flex-wrap:wrap'},starBox,starLbl)),
+    h('div',{class:'field'},h('label',{for:'f-notes',text:'Anotações'}),notesIn),
+    h('div',{class:'sheet-foot'},delBtn,h('span',{class:'grow'}),saveBtn));
+  sheet.querySelector('.sheet-foot .grow').remove();
+  saveBtn.style.flex='1';
+
+  if(scanCard)scanCard.append(photoArea);
+  var back=h('div',{class:'backdrop',onclick:function(e){if(e.target===back)closeSheet()}},sheet);
+  document.body.append(back);
+  document.documentElement.classList.add('lock');
+  document.addEventListener('keydown',onKey);
+  refresh();
+  if(isNew)nameIn.focus();else sheet.focus();
+}
+
+/* ---------- cores e combinações ---------- */
+function extractPalette(cv){
+  var sc=Math.min(1,72/Math.max(cv.width,cv.height));
+  var w=Math.max(1,Math.round(cv.width*sc)),hh=Math.max(1,Math.round(cv.height*sc));
+  var tc=document.createElement('canvas');tc.width=w;tc.height=hh;
+  var c=tc.getContext('2d',{willReadFrequently:true});c.drawImage(cv,0,0,w,hh);
+  var d=c.getImageData(0,0,w,hh).data,pts=[];
+  for(var i=0;i<d.length;i+=4){if(d[i+3]<200)continue;pts.push({rgb:[d[i],d[i+1],d[i+2]],lab:rgbToLab(d[i],d[i+1],d[i+2])})}
+  if(!pts.length)return [];
+  var K=Math.min(7,pts.length),rnd=rng(7);
+  var cent=[pts[Math.floor(rnd()*pts.length)].lab.slice()],dist=new Float64Array(pts.length).fill(Infinity);
+  while(cent.length<K){
+    var sum=0,last=cent[cent.length-1];
+    for(var a=0;a<pts.length;a++){var dd=dE(pts[a].lab,last),d2=dd*dd;if(d2<dist[a])dist[a]=d2;sum+=dist[a]}
+    if(sum===0)break;
+    var r=rnd()*sum,idx=0;
+    for(;idx<pts.length;idx++){r-=dist[idx];if(r<=0)break}
+    cent.push(pts[Math.min(idx,pts.length-1)].lab.slice());
+  }
+  var assign=new Int32Array(pts.length);
+  for(var it=0;it<12;it++){
+    for(var p=0;p<pts.length;p++){
+      var best=0,bd=Infinity;
+      for(var k=0;k<cent.length;k++){var dk=dE(pts[p].lab,cent[k]);if(dk<bd){bd=dk;best=k}}
+      assign[p]=best;
+    }
+    var sums=cent.map(function(){return [0,0,0,0]});
+    for(var q=0;q<pts.length;q++){var s=sums[assign[q]];s[0]+=pts[q].lab[0];s[1]+=pts[q].lab[1];s[2]+=pts[q].lab[2];s[3]++}
+    cent.forEach(function(cc,kk){var s2=sums[kk];if(s2[3]){cc[0]=s2[0]/s2[3];cc[1]=s2[1]/s2[3];cc[2]=s2[2]/s2[3]}});
+  }
+  var acc=cent.map(function(){return [0,0,0,0]});
+  for(var m=0;m<pts.length;m++){var ac=acc[assign[m]];ac[0]+=pts[m].rgb[0];ac[1]+=pts[m].rgb[1];ac[2]+=pts[m].rgb[2];ac[3]++}
+  var cl=[];
+  acc.forEach(function(ac2,kk){if(ac2[3])cl.push({lab:cent[kk],share:ac2[3]/pts.length,hex:rgbToHex(ac2[0]/ac2[3],ac2[1]/ac2[3],ac2[2]/ac2[3])})});
+  cl.sort(function(x,y){return y.share-x.share});
+  var out=[];
+  cl.forEach(function(x){
+    var near=out.filter(function(o){return dE(o.lab,x.lab)<9})[0];
+    if(near)near.share+=x.share;else out.push({lab:x.lab,share:x.share,hex:x.hex});
+  });
+  return out.filter(function(x){return x.share>=0.03}).slice(0,6).map(function(x){return {hex:x.hex,share:x.share,picked:false}});
+}
+function matchesFor(hex,n){
+  var lab=labOf(hex);
+  return S.items.filter(function(it){return it.stars>1&&!isClearItem(it)})
+    .map(function(it){return {it:it,d:dE(lab,labOf(it.hex))}})
+    .sort(function(a,b){return a.d-b.d}).slice(0,n);
+}
+function closeness(d){
+  if(d<6)return ['Igual','great'];
+  if(d<12)return ['Muito parecida',''];
+  if(d<20)return ['Parecida',''];
+  return ['Só aproximada','far'];
+}
+/* ---------- referências (prints do Pinterest) ---------- */
+var REF_MAX=700;
+function mb(b){return (b/1048576).toFixed(b>=10485760?0:1).replace('.',',')+' MB'}
+function hamming(a,b){if(!a||!b||a.length!==b.length)return 99;var n=0;for(var i=0;i<a.length;i++)if(a[i]!==b[i])n++;return n}
+function dHash(cv){
+  var t=document.createElement('canvas');t.width=9;t.height=8;
+  var c=t.getContext('2d',{willReadFrequently:true});c.imageSmoothingQuality='high';c.drawImage(cv,0,0,9,8);
+  var d=c.getImageData(0,0,9,8).data,g=[],bits='';
+  for(var i=0;i<72;i++)g.push(0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2]);
+  for(var y=0;y<8;y++)for(var x=0;x<8;x++)bits+=g[y*9+x]>g[y*9+x+1]?'1':'0';
+  return bits;
+}
+function imgToCanvas(img){
+  var cv=document.createElement('canvas');cv.width=img.naturalWidth;cv.height=img.naturalHeight;
+  cv.getContext('2d',{willReadFrequently:true}).drawImage(img,0,0);return cv;
+}
+
+/* separa as imagens de um print: acha as colunas e depois cada imagem dentro da coluna */
+function runs(on,n,gapMin){
+  var out=[],start=-1,last=-1;
+  for(var i=0;i<n;i++){
+    if(on(i)){
+      if(start<0)start=i;
+      else if(i-last-1>=gapMin){out.push([start,last+1]);start=i}
+      last=i;
+    }
+  }
+  if(start>=0)out.push([start,last+1]);
+  return out;
+}
+function findPins(d,W,H){
+  function bucket(i){return ((d[i]>>4)<<8)|((d[i+1]>>4)<<4)|(d[i+2]>>4)}
+  function add(m,i){var k=bucket(i),e=m.get(k);if(!e){e={n:0,r:0,g:0,b:0};m.set(k,e)}e.n++;e.r+=d[i];e.g+=d[i+1];e.b+=d[i+2]}
+  function mode(m){var top=null;m.forEach(function(e){if(!top||e.n>top.n)top=e});return top}
+  var hist=new Map(),total=0,edge=[0,1,2,W-3,W-2,W-1],x,y,i;
+  for(y=0;y<H;y++)for(i=0;i<6;i++){if(edge[i]>=0&&edge[i]<W){add(hist,(y*W+edge[i])*4);total++}}
+  var top=mode(hist);
+  if(!top||top.n/total<0.5){
+    hist=new Map();total=0;
+    for(i=0;i<W*H;i+=7){add(hist,i*4);total++}
+    top=mode(hist);
+  }
+  if(!top)return [];
+  var br=top.r/top.n,bgc=top.g/top.n,bb=top.b/top.n;
+  var nb=new Uint8Array(W*H);
+  for(i=0;i<W*H;i++){var j=i*4;if(Math.max(Math.abs(d[j]-br),Math.abs(d[j+1]-bgc),Math.abs(d[j+2]-bb))>22)nb[i]=1}
+  var p=new Float32Array(W);
+  for(y=0;y<H;y++)for(x=0;x<W;x++)if(nb[y*W+x])p[x]++;
+  var vals=[];
+  for(x=0;x<W;x++){p[x]/=H;if(p[x]>0.02)vals.push(p[x])}
+  if(!vals.length)return [];
+  vals.sort(function(a,b){return a-b});
+  var med=vals[vals.length>>1],thr=Math.max(0.03,0.35*med);
+  var gapMin=Math.max(3,Math.round(W*0.004));
+  var strips=runs(function(c){return p[c]>=thr},W,gapMin).filter(function(s){return s[1]-s[0]>=W*0.08});
+  var boxes=[];
+  strips.forEach(function(s){
+    var x0=s[0],x1=s[1],sw=x1-x0,q=new Float32Array(H),yy,xx;
+    for(yy=0;yy<H;yy++){var cnt=0;for(xx=x0;xx<x1;xx++)cnt+=nb[yy*W+xx];q[yy]=cnt/sw}
+    var rg=Math.max(3,Math.round(sw*0.012));
+    runs(function(r){return q[r]>=0.06},H,rg).forEach(function(r){
+      var y0=r[0],y1=r[1],hh=y1-y0,sum=0;
+      for(yy=y0;yy<y1;yy++)sum+=q[yy];
+      if(hh<sw*0.45||sum/hh<0.25)return;
+      boxes.push({x:x0+1,y:y0,w:Math.max(1,sw-2),h:hh,cut:y0<=2||y1>=H-2});
+    });
+  });
+  return boxes;
+}
+function pinBoxes(cv){
+  var sc=Math.min(1,900/cv.width),W=Math.max(1,Math.round(cv.width*sc)),H=Math.max(1,Math.round(cv.height*sc));
+  var t=document.createElement('canvas');t.width=W;t.height=H;
+  var c=t.getContext('2d',{willReadFrequently:true});c.drawImage(cv,0,0,W,H);
+  var boxes=findPins(c.getImageData(0,0,W,H).data,W,H);
+  t.width=1;t.height=1;
+  if(!boxes.length)return [{x:0,y:0,w:cv.width,h:cv.height,cut:false}];
+  var k=cv.width/W;
+  return boxes.map(function(b){
+    var x=Math.round(b.x*k),y=Math.round(b.y*k);
+    return {x:x,y:y,w:Math.max(1,Math.min(cv.width-x,Math.round(b.w*k))),h:Math.max(1,Math.min(cv.height-y,Math.round(b.h*k))),cut:b.cut};
+  });
+}
+async function makeCand(cv,b){
+  var sc=Math.min(1,REF_MAX/Math.max(b.w,b.h));
+  var tw=Math.max(1,Math.round(b.w*sc)),th=Math.max(1,Math.round(b.h*sc));
+  var t=document.createElement('canvas');t.width=tw;t.height=th;
+  var c=t.getContext('2d',{willReadFrequently:true});c.imageSmoothingQuality='high';
+  c.drawImage(cv,b.x,b.y,b.w,b.h,0,0,tw,th);
+  var blob=await new Promise(function(r){t.toBlob(r,'image/jpeg',0.76)});
+  if(!blob)return null;
+  var o={blob:blob,url:URL.createObjectURL(blob),w:tw,h:th,cut:!!b.cut,dup:false,on:true,saved:false,hash:dHash(t),palette:[]};
+  t.width=1;t.height=1;
+  return o;
+}
+
+/* painel genérico */
+var onSheetClose=null;
+function makeSheet(title,kids){
+  openerEl=document.activeElement;
+  var sheet=h('div',{class:'sheet',role:'dialog','aria-modal':'true','aria-label':title,tabindex:'-1'},
+    h('div',{class:'sheet-head'},h('h2',{text:title}),h('button',{class:'x',type:'button','aria-label':'Fechar',onclick:closeSheet})),kids);
+  var back=h('div',{class:'backdrop',onclick:function(e){if(e.target===back)closeSheet()}},sheet);
+  document.body.append(back);
+  document.documentElement.classList.add('lock');
+  document.addEventListener('keydown',onKey);
+  sheet.focus();
+  return sheet;
+}
+
+/* nota de compatibilidade de cada referência com a coleção */
+function refCost(r,elig){
+  if(!elig.length||!r.palette.length)return null;
+  var tot=0,cost=0;
+  r.palette.forEach(function(p){
+    var lab=labOf(p.hex),best=Infinity;
+    for(var i=0;i<elig.length;i++){var dd=dE(lab,labOf(elig[i].hex));if(dd<best)best=dd}
+    var w=Math.max(p.share,0.05);tot+=w;cost+=w*Math.min(best,40);
+  });
+  return cost/tot;
+}
+function refLevel(c){
+  if(c==null)return null;
+  if(c<10)return ['Dá pra fazer','great'];
+  if(c<18)return ['Chega perto',''];
+  return ['Faltam cores','far'];
+}
+function normRef(id,d){
+  d=d||{};
+  if(typeof d.aid!=='string'||!d.aid)return null;
+  var nails=!!d.nails;
+  var pal=(Array.isArray(d.palette)?d.palette:[]).map(function(p){
+    var hx=normHex(p&&p.hex);
+    return hx?{hex:hx,share:Math.max(0,Math.min(1,Number(p.share)||0.1)),picked:!!(p&&p.picked),name:String(p&&p.name||'').slice(0,40),role:String(p&&p.role||'').slice(0,30)}:null;
+  }).filter(Boolean).slice(0,8);
+  if(!nails)pal=pal.filter(function(p){return p.picked});
+  return {id:id,aid:d.aid,w:Number(d.w)||0,h:Number(d.h)||0,palette:pal,nails:nails,desc:String(d.desc||'').slice(0,200),hash:String(d.hash||''),createdAt:Number(d.createdAt)||0};
+}
+function persistPalette(r){
+  if(!refCol)return;
+  var data=r.palette.map(function(p){return {hex:p.hex,share:Math.round(p.share*100)/100,picked:!!p.picked,name:p.name||'',role:p.role||''}});
+  r._w=(r._w||Promise.resolve()).then(function(){return refCol.doc(r.id).update({palette:data})}).catch(function(){toast('Não consegui salvar essa mudança')});
+}
+function refreshUsage(){
+  if(!S.assets)return;
+  S.assets.list().then(function(res){S.usage=res&&res.usage;renderRefs()}).catch(function(){});
+}
+function refTile(r,cost){
+  var lv=refLevel(cost);
+  var img=h('img',{src:'_blob/'+r.aid,alt:'Referência de unha',loading:'lazy',decoding:'async',width:r.w||null,height:r.h||null});
+  return h('button',{class:'reftile',type:'button','aria-label':'Abrir referência'+(lv?'. '+lv[0]:''),onclick:function(e){openRef(r,e.currentTarget)}},
+    img,lv?h('span',{class:'badge '+lv[1],text:lv[0]}):null,
+    r.palette.length?h('span',{class:'dots','aria-hidden':'true'},r.palette.slice(0,4).map(function(p){return h('i',{style:'background:'+p.hex})})):null);
+}
+function renderRefs(){
+  var grid=$('refGrid');if(!grid)return;
+  grid.textContent='';
+  var n=S.refs.length;
+  var elig=S.items.filter(function(i){return i.stars>1&&!isClearItem(i)});
+  var costs={};S.refs.forEach(function(r){costs[r.id]=refCost(r,elig)});
+  var good=S.refs.filter(function(r){return costs[r.id]!=null&&costs[r.id]<18}).length;
+  $('refSub').textContent=n?plural(n,'referência','referências')+(elig.length?' · '+good+' combinam com a sua coleção':''):'Guarde as unhas que você quer fazer e veja quais dá para fazer com os seus esmaltes.';
+  $('refTools').hidden=!n;
+  var msg='';
+  if(S.ready&&S.mode!=='db')msg='Para guardar referências, abra o app pela sua conta. Fora dela não dá para salvar as imagens.';
+  else if(S.assetsChecked&&!S.assets)msg='Só o dono do app pode guardar imagens. Abra o app pela sua conta.';
+  else if(S.usage&&S.usage.maxBytes&&S.usage.bytes/S.usage.maxBytes>0.85)msg='O espaço de imagens está quase cheio ('+mb(S.usage.bytes)+' de '+mb(S.usage.maxBytes)+').';
+  var note=$('refNote');note.hidden=!msg;note.textContent=msg;
+  var use=$('refUse');
+  if(n&&S.usage&&S.usage.maxBytes){use.hidden=false;use.textContent='Espaço usado: '+mb(S.usage.bytes)+' de '+mb(S.usage.maxBytes)}else use.hidden=true;
+  var pend=$('refPending');pend.textContent='';
+  var todoN=S.refs.filter(function(r){return !r.nails});
+  if(S.analyzing){
+    pend.hidden=false;
+    pend.append(h('span',{text:'Identificando as unhas... '+S.analyzing.done+' de '+S.analyzing.total}),
+      h('button',{class:'btn small',type:'button',text:'Parar',onclick:function(){if(S.anCtl)S.anCtl.abort()}}));
+  }else if(todoN.length&&S.sample){
+    pend.hidden=false;
+    pend.append(h('span',{text:plural(todoN.length,'referência ainda sem','referências ainda sem')+' as cores das unhas.'}),
+      h('button',{class:'btn small primary',type:'button',text:'Identificar as unhas',onclick:analyzePending}));
+  }else pend.hidden=true;
+  if(!S.refsReady&&S.mode!=='local'){grid.append(h('div',{class:'skeleton','aria-hidden':'true',style:'grid-column:1/-1'},h('div'),h('div'),h('div')));return}
+  if(!n){
+    grid.append(h('div',{class:'empty',style:'column-span:all'},
+      h('h2',{text:'Nenhuma referência ainda'}),
+      h('p',{text:'Tire prints da sua pasta do Pinterest e toque em Adicionar prints. Eu separo cada imagem do print e guardo aqui.'})));
+    return;
+  }
+  var list=S.refs.slice();
+  if(S.refShow==='ok')list=list.filter(function(r){return costs[r.id]!=null&&costs[r.id]<18});
+  list.sort(function(a,b){
+    if(S.refSort==='facil'){
+      var ca=costs[a.id],cb=costs[b.id];if(ca==null)ca=99;if(cb==null)cb=99;
+      return ca-cb||b.createdAt-a.createdAt;
+    }
+    return b.createdAt-a.createdAt;
+  });
+  if(!list.length){
+    grid.append(h('div',{class:'empty',style:'column-span:all'},h('h2',{text:'Nenhuma combina ainda'}),h('p',{text:'Cadastre mais esmaltes ou veja todas as referências.'})));
+    return;
+  }
+  list.forEach(function(r){grid.append(refTile(r,costs[r.id]))});
+}
+
+/* ---------- foco nas unhas ---------- */
+var blobCache={};
+function colorName(hex){
+  var c=hexToRgb(hex),l=rgbToHsl(c[0],c[1],c[2])[2],f=classify(hex,'Cremoso');
+  var q=(f==='Preto'||f==='Branco'||f==='Nude e bege'||f==='Transparente')?'':(l>0.78?' claro':(l<0.3?' escuro':''));
+  return f+q;
+}
+function refBlob(r){
+  if(blobCache[r.aid])return Promise.resolve(blobCache[r.aid]);
+  return new Promise(function(res,rej){
+    var im=new Image();
+    im.onload=function(){try{imgToCanvas(im).toBlob(function(b){b?res(b):rej({code:'image_rejected'})},'image/jpeg',0.85)}catch(e){rej(e)}};
+    im.onerror=function(){rej({code:'image_rejected'})};
+    im.src='_blob/'+r.aid;
+  });
+}
+function nailPrompt(n){
+  return 'Você vai ver '+n+(n>1?' imagens':' imagem')+' de referência de unhas, numeradas de 1 a '+n+' na ordem em que foram enviadas.\n'
+    +'Para cada imagem, olhe SOMENTE as unhas. Ignore pele, mãos, fundo, roupas, anéis e objetos. Liste as cores de esmalte que aparecem nas unhas (no máximo 4: a principal e os detalhes), com o tom real do esmalte, sem o brilho nem a sombra.\n'
+    +'Cuidado com os tons frios: lilás, lavanda e roxo claro são azul-arroxeados e NÃO são azul. Se a cor tem qualquer tom arroxeado, chame de lilás ou roxo. O hex de um lilás tem vermelho e azul altos e verde mais baixo (por exemplo #b7a1e0). Só use azul quando não há nada de roxo.\n'
+    +'Se a imagem não mostrar unhas, devolva "unhas" vazio.\n'
+    +'Responda em português do Brasil, só com um array JSON, um item por imagem:\n'
+    +'[{"n":1,"unhas":[{"cor":"nome curto da cor com o tom, ex.: rosa claro, vinho, lilás pastel, nude","hex":"#rrggbb","peso":0.6,"papel":"base | detalhe | glitter | degradê | francesinha"}],"descricao":"uma frase curta sobre a unha"}]';
+}
+function parseNails(item){
+  if(!item||typeof item!=='object')return null;
+  var arr=Array.isArray(item.unhas)?item.unhas:[],pal=[];
+  arr.slice(0,4).forEach(function(u){
+    var hx=normHex(u&&u.hex);if(!hx)return;
+    var w=Number(u.peso);if(!(w>0&&w<=1))w=0.25;
+    pal.push({hex:hx,share:w,picked:false,name:String(u.cor||'').trim().slice(0,40)||colorName(hx),role:String(u.papel||'').trim().slice(0,30)});
+  });
+  return {palette:pal,desc:String(item.descricao||'').trim().slice(0,200)};
+}
+async function analyzeRefs(list,onProgress,signal){
+  var sample=S.sample;if(!sample)throw {code:'sampling_disabled'};
+  var B=Math.max(1,Math.min(6,S.imgMax||6)),done=0;
+  for(var i=0;i<list.length;i+=B){
+    if(signal&&signal.aborted)throw {code:'cancelled'};
+    var batch=list.slice(i,i+B);
+    onProgress(done,list.length);
+    var blobs=[];
+    for(var k=0;k<batch.length;k++)blobs.push(await refBlob(batch[k]));
+    var opts={images:blobs,modelTier:'default',cache:false};
+    if(signal)opts.signal=signal;
+    var res=await sample.json(nailPrompt(batch.length),opts);
+    if(!Array.isArray(res))throw {code:'invalid_json'};
+    for(var j=0;j<batch.length;j++){
+      var item=res.filter(function(x){return x&&Number(x.n)===j+1})[0]||res[j];
+      var out=parseNails(item);if(!out)continue;
+      var r=batch[j];
+      r.palette=out.palette;r.nails=true;r.desc=out.desc;
+      delete blobCache[r.aid];
+      await refCol.doc(r.id).update({
+        palette:out.palette.map(function(p){return {hex:p.hex,share:Math.round(p.share*100)/100,picked:false,name:p.name,role:p.role}}),
+        nails:true,desc:out.desc});
+    }
+    done+=batch.length;onProgress(done,list.length);
+  }
+}
+function maybeAuto(){
+  if(S.autoTried||S.tab!=='inspiracao'||!S.sample||!S.refsReady||S.analyzing)return;
+  if(!S.refs.some(function(r){return !r.nails}))return;
+  S.autoTried=true;analyzePending();
+}
+async function analyzePending(){
+  if(S.analyzing||!S.sample)return;
+  var todo=S.refs.filter(function(r){return !r.nails});
+  if(!todo.length)return;
+  S.analyzing={done:0,total:todo.length};S.anCtl=new AbortController();
+  var ctl=S.anCtl;renderRefs();
+  try{
+    await analyzeRefs(todo,function(d,t){S.analyzing={done:d,total:t};renderRefs()},ctl.signal);
+    toast('Unhas identificadas');
+  }catch(e){
+    if(!(e&&e.code==='cancelled'))toast(aiError(e));
+  }finally{S.analyzing=null;S.anCtl=null;renderRefs()}
+}
+
+/* cores das unhas de uma referência e os esmaltes que chegam perto */
+function paletteRows(box,r){
+  box.textContent='';
+  if(!r.palette.length){
+    box.append(h('p',{class:'nomatch',text:(r.nails||!S.sample)?'Toque numa unha na imagem para escolher a cor dela. Pode tocar em mais de uma.':'Ainda não identifiquei as unhas desta imagem.'}));
+    return;
+  }
+  if(!S.items.length)box.append(h('p',{class:'nomatch',text:'Cadastre alguns esmaltes na Coleção para ver quais combinam com essas cores.'}));
+  r.palette.forEach(function(p,idx){
+    var nm=p.name||colorName(p.hex);
+    var sub=p.picked?'Escolhida por você':(p.role||'');
+    var row=h('div',{class:'pal-row'},
+      h('div',{class:'pal-top'},
+        h('span',{class:'dot',style:'background:'+p.hex}),
+        h('div',{class:'t'},h('b',{text:nm.charAt(0).toUpperCase()+nm.slice(1)}),sub?h('span',{text:sub}):null),
+        h('button',{class:'btn small',type:'button',text:'Ignorar','aria-label':'Ignorar a cor '+nm,onclick:function(){r.palette.splice(idx,1);persistPalette(r);paletteRows(box,r);renderRefs()}})));
+    if(S.items.length){
+      var mbox=h('div',{class:'matches'});
+      matchesFor(p.hex,3).forEach(function(m){
+        var cl=closeness(m.d);
+        mbox.append(h('div',{class:'match'},nailEl(m.it.hex,m.it.finishes),h('strong',{text:m.it.name}),h('span',{class:'brand',text:m.it.brand||'Sem marca'}),h('span',{class:'tag '+cl[1],text:cl[0]})));
+      });
+      row.append(mbox);
+    }
+    box.append(row);
+  });
+}
+function openRef(r,opener){
+  if(document.querySelector('.backdrop'))return;
+  var cvRef=null,palBox=h('div',{class:'pal'});
+  var img=new Image();img.className='refimg';img.alt='Referência de unha';
+  var ring=h('span',{class:'ring',hidden:true});
+  var wrap=h('div',{class:'canvaswrap'},img,ring);
+  img.onload=function(){try{cvRef=imgToCanvas(img)}catch(e){cvRef=null}};
+  img.onclick=function(ev){
+    if(!cvRef)return;
+    var s=sampleCanvas(cvRef,ev,img);if(!s)return;
+    ring.hidden=false;ring.style.left=(img.offsetLeft+s.px)+'px';ring.style.top=(img.offsetTop+s.py)+'px';
+    if(r.palette.length>=8)r.palette.shift();
+    r.palette.push({hex:s.hex,share:0.25,picked:true,name:colorName(s.hex),role:''});
+    persistPalette(r);paletteRows(palBox,r);renderRefs();
+  };
+  img.src='_blob/'+r.aid;
+  var descEl=h('p',{class:'sub',style:'margin-top:10px',text:r.desc||''});
+  var nailBtn=null;
+  async function runNails(){
+    nailBtn.disabled=true;nailBtn.textContent='Olhando as unhas...';
+    if(!r.palette.length){palBox.textContent='';palBox.append(h('p',{class:'nomatch',text:'Olhando as unhas...'}))}
+    try{
+      await analyzeRefs([r],function(){},null);
+      paletteRows(palBox,r);descEl.textContent=r.desc||'';renderRefs();
+    }catch(e){paletteRows(palBox,r);toast(aiError(e))}
+    finally{nailBtn.disabled=false;nailBtn.textContent='Identificar as unhas de novo'}
+  }
+  if(S.sample)nailBtn=h('button',{class:'btn small',type:'button',text:r.nails?'Identificar as unhas de novo':'Identificar as unhas',onclick:runNails});
+  var aiOut=h('div',{'aria-live':'polite'});
+  var stop=h('button',{class:'btn',type:'button',text:'Parar',hidden:true,onclick:function(){if(S.aiCtl)S.aiCtl.abort()}});
+  var ask=h('button',{class:'btn primary',type:'button',text:'Pedir combinação',onclick:function(){
+    if(!cvRef){toast('Aguarde a imagem carregar');return}
+    runPlan(cvRef,aiOut,ask,stop);
+  }});
+  var aiCard=S.sample?h('section',{class:'ai'},
+    h('h3',{text:'Montar a combinação'}),
+    h('p',{text:'O Claude olha as unhas da imagem e a lista dos seus esmaltes, e diz o que passar em cada camada e o que falta.'}),
+    h('div',{class:'row',style:'justify-content:flex-start'},ask,stop),aiOut):null;
+  var armed=false,tm;
+  var del=h('button',{class:'btn danger',type:'button',text:'Excluir referência',onclick:async function(){
+    if(!armed){armed=true;del.textContent='Confirmar exclusão';del.classList.add('sure');tm=setTimeout(function(){armed=false;del.textContent='Excluir referência';del.classList.remove('sure')},4000);return}
+    clearTimeout(tm);del.disabled=true;
+    try{
+      await refCol.doc(r.id).delete();
+      if(S.assets)S.assets.delete(r.aid).then(refreshUsage).catch(function(){});
+      closeSheet();toast('Referência excluída');
+    }catch(e){del.disabled=false;toast('Não consegui excluir')}
+  }});
+  makeSheet('Referência',[wrap,
+    h('p',{class:'sub',style:'margin:10px 0 0',text:'Faltou a cor de uma unha? Toque nela na imagem.'}),
+    descEl,
+    nailBtn?h('div',{style:'margin-top:10px'},nailBtn):null,
+    palBox,aiCard,h('div',{class:'sheet-foot'},del)]);
+  if(opener)openerEl=opener;
+  paletteRows(palBox,r);
+  if(S.sample&&!r.nails&&nailBtn)runNails();
+}
+
+/* adicionar prints: separar, revisar e salvar */
+async function uploadRetry(blob){
+  try{return await S.assets.upload(blob)}
+  catch(e){
+    if(e&&(e.code==='store_unavailable'||e.code==='rate_limited')){
+      await new Promise(function(res){setTimeout(res,e.code==='rate_limited'?2500:700)});
+      return await S.assets.upload(blob);
+    }
+    throw e;
+  }
+}
+async function openImport(files){
+  if(document.querySelector('.backdrop'))return;
+  var alive=true,cands=[],anCtl=null;
+  var status=h('p',{class:'sub',role:'status','aria-live':'polite',style:'margin-bottom:8px'});
+  var bar=h('div',{class:'progress',hidden:true},h('i'));
+  var area=h('div');
+  makeSheet('Adicionar prints',[status,bar,area]);
+  onSheetClose=function(){alive=false;S.lockClose=false;try{if(anCtl)anCtl.abort()}catch(e){}cands.forEach(function(c){URL.revokeObjectURL(c.url)})};
+  function setBar(f){bar.hidden=false;bar.firstChild.style.width=Math.round(f*100)+'%'}
+
+  async function scan(mode){
+    cands.forEach(function(c){URL.revokeObjectURL(c.url)});cands=[];area.textContent='';
+    var known=S.refs.map(function(x){return x.hash}).filter(Boolean);
+    for(var i=0;i<files.length&&alive;i++){
+      status.textContent='Separando as imagens... print '+(i+1)+' de '+files.length;setBar(i/files.length);
+      await new Promise(function(res){setTimeout(res,20)});
+      var cv=null;
+      try{cv=await fileToCanvas(files[i],12000,12e6)}catch(e){continue}
+      var boxes=mode==='whole'?[{x:0,y:0,w:cv.width,h:cv.height,cut:false}]:pinBoxes(cv);
+      for(var k=0;k<boxes.length&&alive;k++){
+        var c=await makeCand(cv,boxes[k]);if(!c)continue;
+        c.dup=known.some(function(x){return hamming(x,c.hash)<=8});
+        c.on=!c.dup&&!c.cut;
+        if(!c.dup)known.push(c.hash);
+        cands.push(c);
+      }
+      cv.width=1;cv.height=1;
+    }
+    if(!alive)return;
+    bar.hidden=true;renderReview('');
+  }
+  function renderReview(prefix){
+    area.textContent='';
+    cands=cands.filter(function(c){return !c.saved});
+    var wholeBtn=h('button',{class:'linkbtn',type:'button',text:'Não separou direito? Usar cada print inteiro',onclick:function(){scan('whole')}});
+    if(!cands.length){
+      status.textContent=(prefix?prefix+' ':'')+'Não sobrou nenhuma imagem para adicionar.';
+      area.append(wholeBtn);return;
+    }
+    var flagged=cands.some(function(c){return c.cut||c.dup});
+    status.textContent=(prefix?prefix+' ':'')+'Encontrei '+plural(cands.length,'imagem','imagens')+' em '+plural(files.length,'print','prints')+'. Toque para marcar ou desmarcar.'+(flagged?' As marcadas como Cortada ou Repetida ficam de fora, a menos que você as marque.':'');
+    var addBtn=h('button',{class:'btn primary',type:'button',style:'flex:1',onclick:save});
+    function count(){var n=cands.filter(function(c){return c.on}).length;addBtn.textContent=n?'Adicionar '+n:'Adicionar';addBtn.disabled=!n}
+    var grid=h('div',{class:'cands'});
+    cands.forEach(function(c){
+      var b=h('button',{class:'cand',type:'button','aria-pressed':String(c.on),'aria-label':'Imagem encontrada'+(c.cut?', cortada':'')+(c.dup?', repetida':''),onclick:function(){c.on=!c.on;b.setAttribute('aria-pressed',String(c.on));count()}},
+        h('img',{src:c.url,alt:''}),h('span',{class:'check',text:'✓'}),
+        c.cut?h('span',{class:'flag',text:'Cortada'}):(c.dup?h('span',{class:'flag',text:'Repetida'}):null));
+      grid.append(b);
+    });
+    area.append(wholeBtn,grid,h('div',{class:'sheet-foot'},addBtn));
+    count();
+  }
+  async function save(){
+    var todo=cands.filter(function(c){return c.on&&!c.saved});if(!todo.length)return;
+    S.lockClose=true;
+    area.querySelectorAll('button').forEach(function(b){b.disabled=true});
+    var done=0,fail=null,created=[];
+    for(var i=0;i<todo.length&&alive;i++){
+      var c=todo[i];
+      status.textContent='Salvando... '+(i+1)+' de '+todo.length;setBar(i/todo.length);
+      try{
+        var up=await uploadRetry(c.blob);
+        var rid=newId();
+        await refCol.doc(rid).set({aid:up.id,w:c.w,h:c.h,hash:c.hash,createdAt:Date.now()+i,palette:[],nails:false});
+        blobCache[up.id]=c.blob;
+        created.push({id:rid,aid:up.id,palette:[],nails:false,desc:''});
+        c.saved=true;URL.revokeObjectURL(c.url);done++;
+      }catch(e){fail=e;break}
+    }
+    S.lockClose=false;
+    refreshUsage();
+    if(!alive)return;
+    if(fail){
+      var why=fail.code==='quota_or_state'?'O espaço do app acabou.':'Não consegui salvar tudo.';
+      bar.hidden=true;
+      renderReview(why+' Foram salvas '+done+'.');
+      return;
+    }
+    if(S.sample&&created.length){
+      area.textContent='';
+      anCtl=new AbortController();
+      S.analyzing={done:0,total:created.length};
+      try{
+        await analyzeRefs(created,function(d,t){
+          S.analyzing={done:d,total:t};
+          if(alive){status.textContent='Identificando as unhas... '+d+' de '+t;setBar(t?d/t:1)}
+        },anCtl.signal);
+        S.analyzing=null;
+        if(alive){toast(plural(done,'referência adicionada','referências adicionadas'));closeSheet()}
+      }catch(e){
+        S.analyzing=null;
+        created.forEach(function(r){delete blobCache[r.aid]});
+        if(alive&&!(e&&e.code==='cancelled')){
+          bar.hidden=true;
+          status.textContent='As imagens foram salvas, mas não consegui identificar as unhas agora. Na aba Inspiração, toque em Identificar as unhas para tentar de novo.';
+        }
+      }
+      anCtl=null;
+      renderRefs();
+      return;
+    }
+    toast(plural(done,'referência adicionada','referências adicionadas'));closeSheet();
+  }
+  scan('split');
+}
+
+function aiError(e){
+  var c=e&&e.code;
+  if(c==='not_granted')return 'Sem a sua permissão, o Claude não pode analisar a foto.';
+  if(c==='rate_limited')return 'Muitos pedidos em pouco tempo. Tente de novo daqui a pouco.';
+  if(c==='image_rejected')return 'Não consegui usar essa imagem. Tente outra foto.';
+  if(c==='session_expired')return 'Entre de novo na sua conta para continuar.';
+  if(c==='sampling_disabled'||c==='images_unavailable')return 'O Claude não está disponível aqui agora.';
+  return 'Não deu certo desta vez. Toque no botão para tentar de novo.';
+}
+function renderPlan(plan,out){
+  out.textContent='';
+  if(!plan||typeof plan!=='object'){out.textContent='A resposta veio num formato que não consegui ler. Tente de novo.';return}
+  var box=h('div',{class:'plan'});
+  if(plan.descricao)box.append(h('p',{class:'desc',text:String(plan.descricao)}));
+  var layers=Array.isArray(plan.camadas)?plan.camadas:[];
+  layers.slice(0,8).forEach(function(l){
+    if(!l||typeof l!=='object')return;
+    var it=S.items.filter(function(x){return x.id===String(l.id)})[0];
+    box.append(h('div',{class:'layer'},
+      it?nailEl(it.hex,it.finishes):h('span',{class:'blank'}),
+      h('div',null,h('b',{text:String(l.papel||'Camada')}),
+        h('strong',{text:it?it.name+(it.brand?' · '+it.brand:''):'Fora da sua coleção'}),
+        l.motivo?h('span',{text:String(l.motivo)}):null)));
+  });
+  var steps=Array.isArray(plan.passos)?plan.passos.slice(0,6):[];
+  if(steps.length)box.append(h('ol',null,steps.map(function(s){return h('li',{text:String(s)})})));
+  if(plan.falta&&String(plan.falta).trim())box.append(h('div',{class:'missing'},h('b',{text:'O que falta: '}),String(plan.falta)));
+  out.append(box);
+}
+async function runPlan(canvas,out,ask,stop){
+  var sample=S.sample;if(!sample||!canvas)return;
+  var list=S.items.map(function(it){return {id:it.id,nome:it.name,marca:it.brand,cor:it.hex,acabamento:it.finishes.join(', '),estado:it.stars}});
+  var blob=await new Promise(function(r){canvas.toBlob(r,'image/jpeg',0.86)});
+  if(!blob){out.textContent='Não consegui preparar a imagem.';return}
+  var prompt='Você é uma nail designer ajudando a Barbara a reproduzir a unha da imagem anexa usando SOMENTE os esmaltes que ela já tem.\n'
+    +'Lista dos esmaltes dela (JSON). "estado" vai de 1 a 5: 5 ótimo, 4 bom, 3 ainda serve, 2 já não está bom, 1 descartar. Evite estado 1 e prefira estado 3 ou mais.\n'
+    +JSON.stringify(list)+'\n\n'
+    +'Responda em português do Brasil, só com um objeto JSON neste formato:\n'
+    +'{"descricao":"1 ou 2 frases sobre a unha da imagem (formato, acabamento, técnica)","camadas":[{"papel":"base | detalhe | degradê | glitter | top coat | outro","id":"id exato da lista, ou null se nada da lista serve","motivo":"frase curta"}],"passos":["passo curto, no máximo 5"],"falta":"o que não dá para fazer exatamente com o que ela tem, ou string vazia"}\n'
+    +'Use apenas ids que existem na lista. Se algo precisar de um produto que ela não tem (por exemplo um top coat), use id null e explique no motivo.';
+  S.aiCtl=new AbortController();
+  ask.disabled=true;stop.hidden=false;
+  out.textContent='';out.append(h('p',{text:'Olhando a imagem e a sua coleção...'}));
+  try{
+    var plan=await sample.json(prompt,{images:[blob],modelTier:'default',cache:false,signal:S.aiCtl.signal});
+    renderPlan(plan,out);
+  }catch(e){
+    if(e&&e.code==='cancelled')out.textContent='';
+    else out.textContent=aiError(e);
+  }finally{ask.disabled=false;stop.hidden=true;S.aiCtl=null}
+}
+async function initAssets(){
+  try{
+    var cl=window.claude;
+    var a=cl&&cl.use?await cl.use('assets'):null;
+    if(a){S.assets=a;refreshUsage()}
+  }catch(e){}
+  S.assetsChecked=true;renderRefs();
+}
+async function initSample(){
+  try{
+    var cl=window.claude;
+    var s=cl&&cl.use?await cl.use('sample'):null;
+    if(!s||!s.json)return;
+    var lim=await s.limits().catch(function(){return null});
+    if(lim&&lim.images){S.sample=s;S.imgMax=lim.images.maxCount||6;$('batchBtn').hidden=false;render();renderRefs();maybeAuto()}
+  }catch(e){}
+}
+
+/* ---------- cadastrar vários esmaltes de uma vez ---------- */
+function starPicker(val,onSet,small){
+  var box=h('div',{class:'starpick'+(small?' small':''),role:'group','aria-label':'Estado do esmalte'});
+  box.paint=function(v){Array.prototype.forEach.call(box.children,function(b){b.classList.toggle('on',Number(b.dataset.v)<=v)})};
+  for(var i=1;i<=5;i++)(function(n){
+    var b=h('button',{type:'button','data-v':String(n),'aria-label':n+(n===1?' estrela':' estrelas')+': '+ESTADO[n],onclick:function(){box.paint(n);onSet(n)}});
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+STAR+'"/></svg>';
+    box.append(b);
+  })(i);
+  box.paint(val);
+  return box;
+}
+function batchPrompt(n,brands){
+  return 'Você vai ver '+n+(n>1?' fotos numeradas':' foto numerada')+' de 1 a '+n+', na ordem em que foram enviadas. Cada foto mostra um ou mais frascos de esmalte de unha (às vezes só o rótulo ou a tampa).\n'
+    +'Para CADA frasco visível, leia o rótulo e identifique o esmalte. Se a foto mostra vários frascos, liste todos, da esquerda para a direita e de cima para baixo.\n'
+    +(brands.length?'Marcas que a pessoa já cadastrou: '+JSON.stringify(brands)+'. Se a marca do frasco for uma delas, use exatamente essa grafia.\n':'')
+    +'Responda em português do Brasil, só com um array JSON, um item por foto:\n'
+    +'[{"n":1,"frascos":[{"nome":"nome da cor como escrito no rótulo, ou string vazia se não der para ler","marca":"marca, ou string vazia","hex":"#rrggbb da cor real do esmalte (o líquido ou a tampa colorida, nunca o fundo, a mão ou o rótulo)","acabamento":"um destes: Cremoso, Perolado, Metálico, Glitter, Holográfico, Fosco, Transparente","especial":["só se o frasco ou a caixa indicarem claramente, entre: Muda de cor, Magnético, Com cheirinho, Neon, Efeito gel; senão deixe vazio"],"obs":"frase curta, só se algo atrapalhou"}]}]\n'
+    +'Cuidado com os tons frios: lilás, lavanda e roxo claro são azul-arroxeados e não são azul. O hex de um lilás tem vermelho e azul altos e verde mais baixo (por exemplo #b7a1e0).\n'
+    +'Se não houver esmalte na foto, use "frascos": []. Não invente: se não conseguir ler o nome ou a marca, deixe vazio.';
+}
+async function openBatch(files){
+  if(!S.sample){toast('O Claude não está disponível aqui agora');return}
+  if(document.querySelector('.backdrop'))return;
+  var alive=true,ctl=null,photos=[],rows=[],failed=[],noBottle=0,baseStars=4,lastErr=null;
+  var status=h('p',{class:'sub',role:'status','aria-live':'polite',style:'margin-bottom:8px'});
+  var bar=h('div',{class:'progress',hidden:true},h('i'));
+  var area=h('div');
+  makeSheet('Cadastrar várias fotos',[status,bar,area]);
+  onSheetClose=function(){alive=false;S.lockClose=false;try{if(ctl)ctl.abort()}catch(e){}photos.forEach(function(p){if(p)URL.revokeObjectURL(p.url)})};
+  function setBar(f){bar.hidden=false;bar.firstChild.style.width=Math.round(f*100)+'%'}
+  var brandSet={};S.items.forEach(function(it){if(it.brand)brandSet[it.brand]=1});
+  var brands=Object.keys(brandSet);
+  var FATAL={not_granted:1,rate_limited:1,sampling_disabled:1,session_expired:1,images_unavailable:1,capability_disabled:1,capability_removed:1,not_declared:1};
+
+  function makeRow(f,g){
+    f=f||{};
+    var nm=String(f.nome||'').trim().slice(0,80),br=String(f.marca||'').trim().slice(0,60);
+    var dup=!!nm&&S.items.some(function(it){return norm(it.name)===norm(nm)&&norm(it.brand)===norm(br)});
+    return {id:newId(),photo:g,name:nm,brand:br,hex:normHex(f.hex)||'#cccccc',
+      finishes:(function(){var a=[FINISHES.indexOf(f.acabamento)>=0?f.acabamento:'Cremoso'];(Array.isArray(f.especial)?f.especial:[]).forEach(function(x){if(SPECIALS.indexOf(x)>=0&&a.indexOf(x)<0)a.push(x)});return a})(),unit:1,stars:baseStars,on:!dup,dup:dup,
+      obs:String(f.obs||'').trim().slice(0,120),saved:false};
+  }
+  async function prepare(){
+    for(var i=0;i<files.length&&alive;i++){
+      status.textContent='Preparando as fotos... '+(i+1)+' de '+files.length;setBar(i/files.length);
+      await new Promise(function(res){setTimeout(res,10)});
+      try{
+        var cv=await fileToCanvas(files[i],1280);
+        var blob=await new Promise(function(r){cv.toBlob(r,'image/jpeg',0.86)});
+        cv.width=1;cv.height=1;
+        photos.push(blob?{blob:blob,url:URL.createObjectURL(blob)}:null);
+      }catch(e){photos.push(null)}
+    }
+  }
+  async function analyze(indexes){
+    ctl=new AbortController();failed=[];lastErr=null;
+    var ok=indexes.filter(function(g){return photos[g]});
+    indexes.forEach(function(g){if(!photos[g])failed.push(g)});
+    var B=Math.max(1,Math.min(4,S.imgMax||4));
+    for(var i=0;i<ok.length&&alive;i+=B){
+      var group=ok.slice(i,i+B);
+      status.textContent='Lendo os frascos... foto '+Math.min(i+B,ok.length)+' de '+ok.length;setBar(i/ok.length);
+      try{
+        var res=await S.sample.json(batchPrompt(group.length,brands),{images:group.map(function(g){return photos[g].blob}),modelTier:'default',cache:false,signal:ctl.signal});
+        if(!Array.isArray(res))throw {code:'invalid_json'};
+        group.forEach(function(g,j){
+          var item=res.filter(function(x){return x&&Number(x.n)===j+1})[0]||res[j];
+          var fr=item&&Array.isArray(item.frascos)?item.frascos:null;
+          if(!fr){failed.push(g);return}
+          if(!fr.length)noBottle++;
+          fr.slice(0,12).forEach(function(f){rows.push(makeRow(f,g))});
+        });
+      }catch(e){
+        if(e&&e.code==='cancelled')return;
+        lastErr=e;
+        if(e&&FATAL[e.code]){ok.slice(i).forEach(function(g){failed.push(g)});break}
+        group.forEach(function(g){failed.push(g)});
+      }
+    }
+  }
+
+  function rowCard(r){
+    var sw=h('div',{class:'bsw'});
+    function paint(){sw.textContent='';sw.style.setProperty('--tint',r.hex);sw.append(nailEl(r.hex,r.finishes))}
+    paint();
+    var nameIn=h('input',{type:'text',value:r.name,placeholder:'Nome do esmalte',maxlength:'80','aria-label':'Nome do esmalte'});
+    var brandIn=h('input',{type:'text',value:r.brand,placeholder:'Marca',maxlength:'60',list:'batchbrands','aria-label':'Marca'});
+    var finSel=h('select',{'aria-label':'Acabamento'},FINISHES.map(function(f){return h('option',{value:f,text:f})}));finSel.value=r.finishes.filter(function(x){return FINISHES.indexOf(x)>=0})[0]||'Cremoso';
+    var colorIn=h('input',{type:'color',value:r.hex,'aria-label':'Cor do esmalte'});
+    var flag=h('span',{class:'bflag',text:r.dup?'Já cadastrado':''});
+    var tog=h('button',{class:'opt',type:'button','aria-pressed':String(r.on),text:r.on?'Incluir':'Não incluir'});
+    var card=h('div',{class:'brow','data-on':String(r.on)});
+    nameIn.addEventListener('input',function(){r.name=nameIn.value;nameIn.classList.remove('bad')});
+    brandIn.addEventListener('input',function(){r.brand=brandIn.value});
+    finSel.addEventListener('change',function(){r.finishes=[finSel.value].concat(r.finishes.filter(function(x){return SPECIALS.indexOf(x)>=0}));paint()});
+    var unitBtn=r.dup?h('button',{class:'btn small',type:'button',text:'É outra unidade'}):null;
+    colorIn.addEventListener('input',function(){r.hex=colorIn.value.toLowerCase();paint()});
+    tog.addEventListener('click',function(){r.on=!r.on;tog.setAttribute('aria-pressed',String(r.on));tog.textContent=r.on?'Incluir':'Não incluir';card.setAttribute('data-on',String(r.on));count()});
+    if(unitBtn)unitBtn.addEventListener('click',function(){
+      var mx=1;S.items.concat(rows).forEach(function(it){if(it!==r&&norm(it.name)===norm(r.name)&&norm(it.brand)===norm(r.brand))mx=Math.max(mx,it.unit||1)});
+      r.unit=mx+1;r.on=true;flag.textContent=r.unit+'ª unidade';tog.setAttribute('aria-pressed','true');tog.textContent='Incluir';card.setAttribute('data-on','true');unitBtn.hidden=true;count();
+    });
+    r.el={name:nameIn,brand:brandIn};
+    r.sp=starPicker(r.stars,function(n){r.stars=n},true);
+    var side=h('div',{class:'side'},photos[r.photo]?h('img',{class:'bthumb',src:photos[r.photo].url,alt:'Foto '+(r.photo+1)}):null,sw);
+    card.append(side,h('div',{class:'fields'},
+      nameIn,brandIn,
+      h('div',{class:'two'},finSel,colorIn),
+      r.sp,
+      (function(){var sp=r.finishes.filter(function(x){return SPECIALS.indexOf(x)>=0});return sp.length?h('span',{class:'bobs',text:'Especial: '+sp.join(', ')}):null})(),
+      r.obs?h('span',{class:'bobs',text:r.obs}):null,
+      h('div',{class:'foot'},flag,unitBtn,tog)));
+    return card;
+  }
+  var addBtn=null;
+  function count(){if(!addBtn)return;var n=rows.filter(function(r){return r.on&&!r.saved}).length;addBtn.textContent=n?'Adicionar '+n:'Adicionar';addBtn.disabled=!n}
+  function renderReview(prefix){
+    area.textContent='';bar.hidden=true;
+    rows=rows.filter(function(r){return !r.saved});
+    var notes=[];
+    if(prefix)notes.push(prefix);
+    if(noBottle)notes.push(plural(noBottle,'foto sem esmalte visível','fotos sem esmalte visível')+'.');
+    if(failed.length)notes.push('Não consegui ler '+plural(failed.length,'foto','fotos')+(lastErr?': '+aiError(lastErr).replace(/\.$/,''):'')+'.');
+    if(rows.length)notes.push('Encontrei '+plural(rows.length,'esmalte','esmaltes')+'. Confira os nomes e as cores antes de adicionar.');
+    status.textContent=notes.join(' ')||'Não achei esmaltes nessas fotos. Tente com mais luz e o rótulo de frente.';
+    if(failed.length){
+      area.append(h('div',{class:'row',style:'justify-content:flex-start;margin-bottom:12px'},
+        h('button',{class:'btn small',type:'button',text:'Tentar de novo as fotos que falharam',onclick:async function(){
+          area.textContent='';var idx=failed.slice();await analyze(idx);if(alive)renderReview('');
+        }})));
+    }
+    if(!rows.length)return;
+    var bList=h('datalist',{id:'batchbrands'},brands.map(function(b){return h('option',{value:b})}));
+    var allBrand=h('input',{type:'text',placeholder:'Marca de todas (se for a mesma)',maxlength:'60',list:'batchbrands','aria-label':'Marca de todas'});
+    var top=h('div',{class:'batchtop'},
+      h('div',{class:'line'},allBrand,h('button',{class:'btn small',type:'button',text:'Preencher as sem marca',onclick:function(){
+        var v=allBrand.value.trim();if(!v)return;
+        rows.forEach(function(r){if(!r.brand.trim()){r.brand=v;r.el.brand.value=v}});
+      }})),
+      h('div',{class:'line'},h('span',{class:'hint',text:'Estado de todas'}),starPicker(baseStars,function(n){baseStars=n;rows.forEach(function(r){r.stars=n;r.sp.paint(n)})},true)));
+    var list=h('div');
+    rows.forEach(function(r){list.append(rowCard(r))});
+    addBtn=h('button',{class:'btn primary',type:'button',style:'flex:1',onclick:saveAll});
+    area.append(bList,top,list,h('div',{class:'sheet-foot'},addBtn));
+    count();
+  }
+  async function saveAll(){
+    var todo=rows.filter(function(r){return r.on&&!r.saved});if(!todo.length)return;
+    var missing=todo.filter(function(r){return !r.name.trim()});
+    if(missing.length){
+      missing.forEach(function(r){r.el.name.classList.add('bad')});
+      status.textContent='Falta o nome de '+plural(missing.length,'esmalte marcado','esmaltes marcados')+'. Preencha ou desmarque.';
+      try{missing[0].el.name.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}
+      return;
+    }
+    S.lockClose=true;
+    area.querySelectorAll('button,input,select').forEach(function(b){b.disabled=true});
+    var done=0,fail=null;
+    for(var i=0;i<todo.length&&alive;i++){
+      var r=todo[i];
+      status.textContent='Salvando... '+(i+1)+' de '+todo.length;setBar(i/todo.length);
+      try{
+        await saveItem(normalize(r.id,{name:r.name.trim(),brand:r.brand.trim(),hex:r.hex,finishes:r.finishes,unit:r.unit||1,family:classify(r.hex,r.finishes),famAuto:true,stars:r.stars,notes:'',example:false,createdAt:Date.now()+i}));
+        r.saved=true;done++;
+      }catch(e){fail=e;break}
+    }
+    S.lockClose=false;
+    if(!alive)return;
+    if(fail){renderReview('Não consegui salvar tudo. Foram salvos '+done+'.');return}
+    toast(plural(done,'esmalte adicionado','esmaltes adicionados'));closeSheet();
+  }
+
+  await prepare();
+  if(!alive)return;
+  await analyze(files.map(function(f,i){return i}));
+  if(!alive)return;
+  renderReview('');
+}
+
+/* ---------- navegação e eventos ---------- */
+function setTab(t){
+  S.tab=t;
+  $('tab-colecao').hidden=t!=='colecao';$('tab-inspiracao').hidden=t!=='inspiracao';
+  $('navCol').setAttribute('aria-current',t==='colecao'?'page':'false');
+  $('navInsp').setAttribute('aria-current',t==='inspiracao'?'page':'false');
+  window.scrollTo(0,0);
+  if(t==='inspiracao'){renderRefs();maybeAuto()}
+}
+$('navCol').addEventListener('click',function(){setTab('colecao')});
+$('navInsp').addEventListener('click',function(){setTab('inspiracao')});
+$('addBtn').addEventListener('click',function(e){openSheet(null,e.currentTarget)});
+$('q').addEventListener('input',function(e){S.q=e.target.value;renderList()});
+$('sort').addEventListener('change',function(e){S.sort=e.target.value;renderList()});
+$('brandSel').addEventListener('change',function(e){S.brand=e.target.value;renderList()});
+/* ---------- backup ---------- */
+function backupList(){
+  return S.items.filter(function(it){return !it.example}).map(function(it){
+    var o={id:it.id,name:it.name,brand:it.brand,hex:it.hex,finishes:it.finishes,stars:it.stars,notes:it.notes};
+    if(it.unit>1)o.unit=it.unit;
+    if(!it.famAuto){o.family=it.family;o.famAuto=false}
+    return o;
+  });
+}
+function backupText(){
+  var L=backupList();
+  return '{"app":"meus-esmaltes","versao":1,"exportado":"'+new Date().toISOString()+'","esmaltes":[\n'+L.map(function(o){return JSON.stringify(o)}).join(',\n')+'\n]}';
+}
+function parseBackup(text){
+  text=String(text||'').trim();
+  if(!text)return {err:'Cole o texto do backup ou escolha o arquivo.'};
+  var data=null,a,b;
+  try{data=JSON.parse(text)}catch(e){
+    a=text.indexOf('{');b=text.lastIndexOf('}');
+    if(a>=0&&b>a){try{data=JSON.parse(text.slice(a,b+1))}catch(e2){}}
+    if(!data){a=text.indexOf('[');b=text.lastIndexOf(']');if(a>=0&&b>a){try{data=JSON.parse(text.slice(a,b+1))}catch(e3){}}}
+  }
+  var arr=Array.isArray(data)?data:(data&&(data.esmaltes||data.items));
+  if(!Array.isArray(arr))return {err:'Não encontrei esmaltes nesse texto. Confira se copiou o backup inteiro.'};
+  arr=arr.filter(function(o){return o&&typeof o==='object'});
+  if(!arr.length)return {err:'O backup não tem nenhum esmalte.'};
+  return {list:arr};
+}
+/* junta o backup com o que já existe: acha pelo id, ou por nome + marca */
+function planBackup(list){
+  var byId={},byKey={},seen={};
+  S.items.forEach(function(it){byId[it.id]=it;byKey[norm(it.name)+'|'+norm(it.brand)+'|'+(it.unit||1)]=it});
+  var add=[],upd=[],same=0,skipped=0;
+  list.forEach(function(o){
+    var name=o.name!=null?String(o.name).trim():'';
+    var unit=Math.round(Number(o.unit))||1;
+    var key=norm(name)+'|'+norm(o.brand)+'|'+unit;
+    var cur=(o.id&&byId[String(o.id)])||byKey[key];
+    if(cur){
+      if(seen[cur.id]){skipped++;return}
+      seen[cur.id]=1;
+      var d=toData(cur);
+      if(name&&norm(name)!==norm(cur.name))d.name=name;
+      if(o.brand!=null&&norm(o.brand)!==norm(cur.brand))d.brand=String(o.brand).trim();
+      if(normHex(o.hex))d.hex=normHex(o.hex);
+      var nf=finList(Array.isArray(o.finishes)?o.finishes:o.finish);
+      if(nf.length){d.finishes=nf;d.finish=primaryFinish(nf)}
+      if(o.unit!=null&&Number(o.unit)>=1)d.unit=Math.round(Number(o.unit));
+      if(o.stars!=null&&Number(o.stars)>=1&&Number(o.stars)<=5)d.stars=Math.round(Number(o.stars));
+      if(o.notes!=null)d.notes=String(o.notes);
+      if(o.famAuto===false&&FAM_NAMES.indexOf(o.family)>=0){d.family=o.family;d.famAuto=false}
+      var nx=normalize(cur.id,d);
+      var changed=nx.name!==cur.name||nx.brand!==cur.brand||nx.hex!==cur.hex||nx.finishes.join()!==cur.finishes.join()||nx.unit!==cur.unit||nx.stars!==cur.stars||nx.notes!==cur.notes||nx.family!==cur.family;
+      if(changed)upd.push({now:nx,was:cur});else same++;
+    }else{
+      if(!name||seen['k'+key]){skipped++;return}
+      seen['k'+key]=1;
+      var id=(typeof o.id==='string'&&/^[A-Za-z0-9_-]{3,40}$/.test(o.id)&&!byId[o.id])?o.id:newId();
+      add.push(normalize(id,{name:name,brand:o.brand,hex:o.hex,finish:o.finish,finishes:o.finishes,unit:o.unit,stars:o.stars,notes:o.notes,family:o.family,famAuto:o.famAuto,createdAt:Number(o.createdAt)||Date.now()}));
+    }
+  });
+  return {add:add,upd:upd,same:same,skipped:skipped};
+}
+function openBackup(){
+  if(!S.ready){toast('Ainda carregando sua coleção');return}
+  var total=backupList().length;
+  var dlApi=null;
+  var out=h('textarea',{readonly:true,hidden:true,rows:'6','aria-label':'Texto do backup'});
+  var btnDown=h('button',{class:'btn primary',type:'button',hidden:true,text:'Baixar arquivo'});
+  var btnCopy=h('button',{class:'btn',type:'button',text:'Copiar texto'});
+  btnDown.addEventListener('click',async function(){
+    if(!dlApi)return;
+    var d=new Date(),pad=function(n){return (n<10?'0':'')+n};
+    try{
+      await dlApi.save({filename:'meus-esmaltes-backup-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'.json',data:backupText()});
+      toast('Backup salvo');
+    }catch(e){
+      var c=e&&e.code;
+      if(c==='declined')return;
+      if(c==='host_unavailable'||c==='unavailable')toast('Aqui não dá para baixar. Use "Copiar texto".');
+      else toast('Não consegui baixar. Tente "Copiar texto".');
+    }
+  });
+  btnCopy.addEventListener('click',async function(){
+    var txt=backupText(),ok=false;
+    try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+    if(!ok){
+      out.value=txt;out.hidden=false;out.focus();out.select();
+      try{ok=document.execCommand('copy')}catch(e){}
+    }
+    if(ok)toast('Backup copiado. Agora cole na conversa.');
+    else{out.value=txt;out.hidden=false;toast('Selecione o texto e copie')}
+  });
+  (async function(){
+    try{var cl=window.claude;dlApi=cl&&cl.use?await cl.use('downloads'):null}catch(e){dlApi=null}
+    if(dlApi)btnDown.hidden=false;
+  })();
+
+  /* restaurar / atualizar */
+  var paste=h('textarea',{rows:'5',placeholder:'Cole aqui o texto do backup',spellcheck:'false','aria-label':'Texto do backup para restaurar'});
+  var fileIn=h('input',{type:'file',accept:'.json,.txt,application/json,text/plain',hidden:true});
+  var btnFile=h('button',{class:'btn small',type:'button',text:'Escolher arquivo'});
+  var btnCheck=h('button',{class:'btn',type:'button',text:'Conferir'});
+  var result=h('div',{class:'bk-result'});
+  var applying=false;
+  btnFile.addEventListener('click',function(){fileIn.click()});
+  fileIn.addEventListener('change',async function(){
+    var f=fileIn.files&&fileIn.files[0];fileIn.value='';
+    if(!f)return;
+    try{paste.value=await f.text();check()}catch(e){toast('Não consegui ler o arquivo')}
+  });
+  btnCheck.addEventListener('click',check);
+  function check(){
+    result.textContent='';
+    var p=parseBackup(paste.value);
+    if(p.err){result.append(h('p',{class:'err',text:p.err}));return}
+    var plan=planBackup(p.list);
+    var parts=[];
+    if(plan.add.length)parts.push(plural(plan.add.length,'novo','novos'));
+    if(plan.upd.length)parts.push(plural(plan.upd.length,'atualizado','atualizados'));
+    if(plan.same)parts.push(plural(plan.same,'igual','iguais'));
+    if(plan.skipped)parts.push(plural(plan.skipped,'ignorado','ignorados'));
+    result.append(h('p',{class:'bk-sum',text:parts.join(' · ')||'Nada para fazer'}));
+    var rows=plan.upd.slice(0,8);
+    if(rows.length){
+      var ul=h('div',{class:'bk-rows'});
+      rows.forEach(function(u){
+        ul.append(h('div',{class:'bk-row'},
+          h('span',{class:'bk-nail'},nailEl(u.was.hex,u.was.finishes)),
+          h('span',{class:'bk-arrow',text:'→'}),
+          h('span',{class:'bk-nail'},nailEl(u.now.hex,u.now.finishes)),
+          h('span',{class:'bk-name',text:u.now.name+(u.now.brand?' · '+u.now.brand:'')})));
+      });
+      if(plan.upd.length>rows.length)ul.append(h('p',{class:'hint',text:'e mais '+(plan.upd.length-rows.length)+'…'}));
+      result.append(ul);
+    }
+    var n=plan.add.length+plan.upd.length;
+    if(!n)return;
+    var go=h('button',{class:'btn primary',type:'button',text:'Aplicar '+plural(n,'mudança','mudanças')});
+    go.addEventListener('click',async function(){
+      if(applying)return;applying=true;go.disabled=true;
+      var okN=0,bad=0,todo=plan.add.concat(plan.upd.map(function(u){return u.now}));
+      for(var i=0;i<todo.length;i++){
+        go.textContent='Salvando '+(i+1)+' de '+todo.length+'…';
+        try{await saveItem(todo[i]);okN++}catch(e){bad++}
+      }
+      applying=false;
+      result.textContent='';
+      result.append(h('p',{class:bad?'err':'bk-sum',text:bad?okN+' salvos, '+bad+' não deram certo. Toque em Conferir para tentar de novo.':'Pronto! '+plural(okN,'esmalte salvo','esmaltes salvos')+'.'}));
+      if(!bad)toast('Backup aplicado');
+    });
+    result.append(go);
+  }
+
+  makeSheet('Backup',[
+    h('div',{class:'bk'},
+      h('p',{class:'hint',text:total?plural(total,'esmalte','esmaltes')+' na coleção. O backup guarda nome, marca, cor, acabamento, estrelas e observações. As fotos de inspiração não entram.':'Você ainda não tem esmaltes cadastrados.'}),
+      h('div',{class:'row'},btnDown,btnCopy),
+      out,
+      h('h3',{text:'Restaurar ou atualizar'}),
+      h('p',{class:'hint',text:'Cole um backup (ou escolha o arquivo). Eu confiro antes de mudar qualquer coisa. Quem já existe é atualizado, quem não existe é adicionado.'}),
+      h('div',{class:'field'},paste),
+      h('div',{class:'row'},btnFile,btnCheck,fileIn),
+      result)
+  ]);
+}
+
+/* ---------- visual: herbário e tarô ---------- */
+var ORN={
+  sparkle:'<path d="M12 1.5l2.2 8.3 8.3 2.2-8.3 2.2L12 22.5l-2.2-8.3L1.5 12l8.3-2.2z"/>',
+  moon:'<path d="M15.5 3.2a9 9 0 1 0 5.3 13.1A7.2 7.2 0 0 1 15.5 3.2z"/>',
+  sun:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>',
+  wheel:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 3.5v5.3M12 15.2v5.3M3.5 12h5.3M15.2 12h5.3M6 6l3.8 3.8M14.2 14.2L18 18M18 6l-3.8 3.8M9.8 14.2L6 18"/>',
+  lotus:'<path d="M12 4c3 4 3 10 0 14-3-4-3-10 0-14z"/><path d="M12 18c-4-1-7-4-7.5-9 3.5.5 6 3 7.5 9zM12 18c4-1 7-4 7.5-9-3.5.5-6 3-7.5 9z"/><path d="M3 19c3 1.6 6 2 9 2s6-.4 9-2"/>'
+};
+function orn(name,cls){
+  var t=document.createElement('template');
+  t.innerHTML='<svg viewBox="0 0 24 24" class="orn '+(cls||'')+'" aria-hidden="true" focusable="false">'+(ORN[name]||'')+'</svg>';
+  return t.content.firstChild;
+}
+var FAM_EPI={'Vermelho':'fogo','Vinho':'raiz','Rosa':'flor','Coral e laranja':'aurora','Dourado':'sol','Amarelo':'girassol','Verde':'folha','Azul':'maré','Roxo e lilás':'lavanda','Nude e bege':'argila','Marrom':'terra','Branco':'lírio','Cinza e prata':'orvalho','Preto':'noite','Transparente':'cristal'};
+function buildOrnaments(){
+  var i,p='';
+  for(i=0;i<12;i++)p+='<path d="M100 14C113 42 113 66 100 86 87 66 87 42 100 14Z" transform="rotate('+(i*30)+' 100 100)"/>';
+  for(i=0;i<12;i++)p+='<circle cx="100" cy="8" r="2.2" transform="rotate('+(i*30+15)+' 100 100)"/>';
+  for(i=0;i<8;i++)p+='<path d="M100 66C107 80 107 90 100 98 93 90 93 80 100 66Z" transform="rotate('+(i*45)+' 100 100)"/>';
+  p+='<circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="68" stroke-dasharray="2 5"/><circle cx="100" cy="100" r="26"/>';
+  $('hero').innerHTML='<svg viewBox="0 0 200 200">'+p+'</svg>';
+  var leaves='<path d="M1 10H44" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>';
+  [6,18,30].forEach(function(x){leaves+='<path d="M'+x+' 10C'+x+' 5 '+(x+4)+' 3 '+(x+8)+' 3C'+(x+8)+' 7 '+(x+4)+' 10 '+x+' 10Z" fill="currentColor" opacity=".8"/>'});
+  [12,24,36].forEach(function(x){leaves+='<path d="M'+x+' 10C'+x+' 15 '+(x+4)+' 17 '+(x+8)+' 17C'+(x+8)+' 13 '+(x+4)+' 10 '+x+' 10Z" fill="currentColor" opacity=".8"/>'});
+  var sprig='<svg class="sprig" viewBox="0 0 46 20" aria-hidden="true">'+leaves+'</svg>';
+  var ph=function(k){
+    var c='<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.2"/>';
+    if(k==='full')c='<circle cx="8" cy="8" r="6" fill="currentColor"/>';
+    if(k==='wax')c+='<path d="M8 2A6 6 0 0 1 8 14A3 6 0 0 0 8 2Z" fill="currentColor"/>';
+    if(k==='wan')c+='<path d="M8 2A6 6 0 0 1 8 14A3 6 0 0 0 8 2Z" fill="currentColor" transform="translate(16 0) scale(-1 1)"/>';
+    return '<svg viewBox="0 0 16 16"'+(k==='full'?' class="full"':'')+' aria-hidden="true">'+c+'</svg>';
+  };
+  $('divider').innerHTML=sprig.replace('class="sprig"','class="sprig"')+'<span class="phases">'+ph('new')+ph('wax')+ph('full')+ph('wan')+ph('new')+'</span>'+sprig.replace('class="sprig"','class="sprig r"');
+}
+var MANTRAS=['Sinto muito.','Me perdoe.','Te amo.','Sou grata.'],mantraI=0;
+function nextMantra(){
+  var el=$('mantra');if(!el)return;
+  el.classList.remove('in');void el.offsetWidth;
+  el.textContent=MANTRAS[mantraI%MANTRAS.length];mantraI++;
+  el.classList.add('in');
+}
+function startMantra(){
+  var el=$('mantra');if(!el)return;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=MANTRAS.join(' ');return}
+  nextMantra();setInterval(nextMantra,6500);
+}
+var SKINS={
+  lua:{n:'Lua e ouro',d:'Ameixa, pergaminho e ouro.',c:['#F4EEE2','#2A2140','#8E3B6B','#B8893B']},
+  floresta:{n:'Floresta',d:'Musgo, folha e bronze.',c:['#EDEFE3','#1E2E23','#36684B','#A98433']},
+  mare:{n:'Maré',d:'Água, petróleo e areia.',c:['#E9F1F0','#12333A','#1B7C87','#B09556']}
+};
+var SKIN_ORDER=['lua','floresta','mare'],PREFS={skin:'lua',mode:'auto'};
+var mqDark=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+function loadPrefs(){try{var s=localStorage.getItem('meus-esmaltes.skin'),m=localStorage.getItem('meus-esmaltes.mode');if(SKINS[s])PREFS.skin=s;if(m==='light'||m==='dark'||m==='auto')PREFS.mode=m}catch(e){}}
+function savePrefs(){try{localStorage.setItem('meus-esmaltes.skin',PREFS.skin);localStorage.setItem('meus-esmaltes.mode',PREFS.mode)}catch(e){}}
+function applyPrefs(){
+  var de=document.documentElement;
+  de.setAttribute('data-skin',PREFS.skin);
+  var dark=PREFS.mode==='dark'||(PREFS.mode==='auto'&&mqDark&&mqDark.matches);
+  if(dark)de.setAttribute('data-dark','1');else de.removeAttribute('data-dark');
+  var tc=document.querySelector('meta[name="theme-color"]');
+  if(tc)tc.setAttribute('content',(getComputedStyle(de).getPropertyValue('--paper')||'#F4EEE2').trim());
+}
+if(mqDark&&mqDark.addEventListener)mqDark.addEventListener('change',function(){if(PREFS.mode==='auto')applyPrefs()});
+function openAppearance(){
+  var skinBtns={},modeBtns={};
+  var list=h('div',{class:'skins',role:'group','aria-label':'Tema'});
+  SKIN_ORDER.forEach(function(k){
+    var sk=SKINS[k];
+    var b=h('button',{class:'skin',type:'button','aria-pressed':String(PREFS.skin===k),onclick:function(){PREFS.skin=k;savePrefs();applyPrefs();sync()}},
+      h('span',{class:'sw'},sk.c.map(function(c){return h('i',{style:'background:'+c})})),
+      h('strong',{text:sk.n}),h('span',{text:sk.d}));
+    skinBtns[k]=b;list.append(b);
+  });
+  var modes=h('div',{class:'opts',role:'group','aria-label':'Modo'});
+  [['auto','Automático'],['light','Claro'],['dark','Escuro']].forEach(function(m){
+    var b=h('button',{class:'opt',type:'button','aria-pressed':String(PREFS.mode===m[0]),text:m[1],onclick:function(){PREFS.mode=m[0];savePrefs();applyPrefs();sync()}});
+    modeBtns[m[0]]=b;modes.append(b);
+  });
+  function sync(){
+    SKIN_ORDER.forEach(function(k){skinBtns[k].setAttribute('aria-pressed',String(PREFS.skin===k))});
+    ['auto','light','dark'].forEach(function(k){modeBtns[k].setAttribute('aria-pressed',String(PREFS.mode===k))});
+  }
+  makeSheet('Aparência',[
+    h('div',{class:'field'},h('span',{class:'lbl',text:'Tema'})),
+    list,
+    h('div',{class:'field'},h('span',{class:'lbl',text:'Modo'}),modes,h('span',{class:'hint',text:'No automático, o app segue o claro ou escuro do seu celular.'})),
+    h('div',{style:'height:18px'})
+  ]);
+}
+loadPrefs();applyPrefs();buildOrnaments();startMantra();
+$('skinBtn').addEventListener('click',openAppearance);
+
+$('backupBtn').addEventListener('click',openBackup);
+$('batchBtn').addEventListener('click',function(){$('batchFile').click()});
+$('batchFile').addEventListener('change',function(e){
+  var fs=Array.prototype.slice.call(e.target.files||[]);e.target.value='';
+  if(fs.length)openBatch(fs);
+});
+$('pickRef').addEventListener('click',function(){
+  if(S.mode!=='db'||!refCol){toast('Abra o app pela sua conta para guardar referências');return}
+  if(!S.assets){toast('Só o dono do app pode guardar imagens');return}
+  $('refFile').click();
+});
+$('refFile').addEventListener('change',function(e){
+  var fs=Array.prototype.slice.call(e.target.files||[]);e.target.value='';
+  if(fs.length)openImport(fs);
+});
+$('refSort').addEventListener('change',function(e){S.refSort=e.target.value;renderRefs()});
+$('refShow').addEventListener('change',function(e){S.refShow=e.target.value;renderRefs()});
+
+render();
+initStore();
+initSample();
+initAssets();
+})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+</body>
+</html>
