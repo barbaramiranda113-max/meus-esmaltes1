@@ -459,6 +459,53 @@ body{
   *,*::before,*::after{animation:none !important;transition:none !important}
   .top h1{-webkit-text-fill-color:var(--ink);color:var(--ink);background:none}
 }
+
+/* diário */
+.top .acts .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--gold)}
+.nav-in{grid-template-columns:1fr 1fr 1fr}
+.nav .fab{position:absolute;right:16px;bottom:calc(100% + 16px);margin:0;width:56px;height:56px;z-index:21}
+.field input[type=date]{width:100%;min-height:46px;border-radius:16px;border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);background:var(--card);padding:10px 14px;font-size:16px;color:var(--ink);font-family:inherit}
+.dlist{display:flex;flex-direction:column;gap:12px}
+.dcard{display:grid;grid-template-columns:92px 1fr;gap:12px;width:100%;text-align:left;padding:8px;border-radius:22px;background:var(--card);border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);box-shadow:var(--shadow);animation:rise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*45ms);transition:transform .3s}
+.dcard:active{transform:scale(.97)}
+.dthumb{position:relative;width:92px;height:118px;border-radius:50% 50% 14px 14px/42% 42% 14px 14px;overflow:hidden;background:color-mix(in srgb,var(--tint,var(--gold)) 20%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 38%,transparent);display:flex;align-items:center;justify-content:center;color:var(--gold)}
+.dthumb img,.dthumb video{width:100%;height:100%;object-fit:cover;display:block}
+.dthumb .nail{height:72px;width:auto}
+.dthumb .orn{width:34px;height:34px}
+.play{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;padding-left:2px;pointer-events:none}
+.dthumb .more{position:absolute;right:6px;bottom:6px;font:700 11px/1 var(--font-cap);background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:3px 7px}
+.dbody{min-width:0;display:flex;flex-direction:column;gap:5px;padding:4px 4px 2px 0}
+.dbody strong{font:700 23px/1.05 var(--font-hand)}
+.dnails{display:flex;gap:5px}
+.dnails .nail{height:32px;width:auto}
+.dnames{font-size:13.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dlbl{font:700 17px/1 var(--font-hand);color:var(--gold)}
+.dnote{font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.usedbox{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.urow,.prow{display:flex;align-items:center;gap:10px}
+.urow{padding:8px 10px;border-radius:16px;background:var(--card);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent)}
+.unum{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--paper);font:600 12px/24px var(--font-cap);text-align:center}
+.unail{flex:none;display:flex;width:26px;justify-content:center}
+.unail .nail{height:40px;width:auto}
+.utxt{flex:1;min-width:0;display:flex;flex-direction:column}
+.utxt b{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.utxt i{font-style:normal;font-size:12.5px;color:var(--muted)}
+.mini{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font-size:18px;line-height:1;color:var(--ink)}
+.pickbox{max-height:236px;overflow-y:auto;margin-top:8px;border-radius:16px;border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);background:var(--card);overscroll-behavior:contain}
+.prow{width:100%;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.prow[aria-pressed="true"]{background:var(--accent-soft)}
+.prow .tick{flex:none;width:20px;color:var(--accent);font-weight:700}
+.hint.pad{padding:12px}
+.starline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.starlabel{font:700 18px/1 var(--font-hand);color:var(--gold)}
+.mediabox{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.mtile{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent)}
+.mopen{display:block;width:100%;height:100%;padding:0;border:0;background:none}
+.mopen img,.mopen video{width:100%;height:100%;object-fit:cover;display:block}
+.mdel{position:absolute;top:5px;right:5px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:17px;line-height:1}
+.lightbox{position:fixed;inset:0;z-index:60;background:rgba(8,4,14,.94);display:flex;align-items:center;justify-content:center;animation:fade .2s ease both}
+.lightbox img,.lightbox video{max-width:100%;max-height:100%;object-fit:contain}
+.lbx{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:26px;line-height:1}
 </style>
 <script>(function(){var d=document.documentElement;try{var s=localStorage.getItem('meus-esmaltes.skin'),m=localStorage.getItem('meus-esmaltes.mode')||'auto';d.setAttribute('data-skin',(s==='floresta'||s==='mare')?s:'lua');if(m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))d.setAttribute('data-dark','1')}catch(e){}})()</script>
 </head>
@@ -500,6 +547,16 @@ body{
     <div id="list"></div>
   </main>
 
+  <main id="tab-diario" hidden>
+    <header class="top">
+      <div class="eyebrow">diário de unhas</div>
+      <h1>Minhas unhas</h1>
+      <p class="sub" id="diarySub">Carregando</p>
+      <div class="acts"><button class="btn small primary" id="diaryAdd" type="button">Registrar unha</button></div>
+    </header>
+    <div class="note" id="diaryNote" hidden></div>
+    <div id="diaryList"></div>
+  </main>
   <main id="tab-inspiracao" hidden>
     <header class="top">
       <h1>Inspiração</h1>
@@ -537,11 +594,15 @@ body{
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
       Coleção
     </button>
-    <button class="fab" id="addBtn" type="button" aria-label="Adicionar esmalte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="tab" id="navDia" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M9 15l2 2 4-4"/></svg>
+      Diário
+    </button>
     <button class="tab" id="navInsp" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16v4M17 18h4"/></svg>
       Inspiração
     </button>
+    <button class="fab" id="addBtn" type="button" aria-label="Adicionar esmalte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   </div>
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -671,10 +732,10 @@ function nailSVG(hex,finish){
 }
 function nailEl(hex,finish){var t=document.createElement('template');t.innerHTML=nailSVG(hex,finish);return t.content.firstChild}
 var STAR='M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.5 6 20.9l1.3-6.7-5-4.7 6.8-.8z';
-function starsEl(n){
+function starsEl(n,lbl){
   var p='';for(var i=0;i<5;i++)p+='<path class="'+(i<n?'on':'off')+'" transform="translate('+(i*24)+' 0)" d="'+STAR+'"/>';
   var t=document.createElement('template');
-  t.innerHTML='<svg class="stars" viewBox="0 0 120 24" role="img" aria-label="Estado: '+n+' de 5">'+p+'</svg>';
+  t.innerHTML='<svg class="stars" viewBox="0 0 120 24" role="img" aria-label="'+(lbl||'Estado')+': '+n+' de 5">'+p+'</svg>';
   return t.content.firstChild;
 }
 
@@ -704,7 +765,7 @@ function plural(n,a,b){return n+' '+(n===1?a:b)}
 
 /* ---------- estado ---------- */
 var S={items:[],mode:'loading',ready:false,q:'',fam:'',estado:'',brand:'',sort:'cor',tab:'colecao',palette:[],refCanvas:null,sample:null,aiCtl:null,loadNote:'',refs:[],refsReady:false,refSort:'facil',refShow:'',usage:null,lockClose:false,assets:null,assetsChecked:false,anCtl:null,analyzing:null,imgMax:6};
-var col=null,refCol=null;
+var col=null,refCol=null;S.diary=[];S.diaryReady=false;
 
 function normalize(id,d){
   d=d||{};
@@ -745,6 +806,11 @@ function initStore(){
           S.refs=snap.docs.map(function(dd){return normRef(dd.id,dd.data())}).filter(Boolean);
           S.refsReady=true;renderRefs();maybeAuto();
         },function(){S.refsReady=true;renderRefs()});
+        diaryCol=db.doc('data/users/'+uid+'/profile').collection('diary');
+        diaryCol.onSnapshot(function(snap){
+          S.diary=snap.docs.map(function(dd){return normDiary(dd.id,dd.data())});
+          S.diaryReady=true;renderDiary();
+        },function(){S.diaryReady=true;renderDiary()});
         S.mode='db';
         col.onSnapshot(function(snap){
           clearTimeout(timer);
@@ -888,7 +954,7 @@ function render(){
   var note=$('note');note.hidden=!S.loadNote;note.textContent=S.loadNote;
   renderTiles();renderChips();renderList();
 }
-function onItems(){rebuildBrands();render();renderRefs()}
+function onItems(){rebuildBrands();render();renderRefs();renderDiary()}
 
 async function addExamples(){
   var ex=[
@@ -1911,15 +1977,21 @@ async function openBatch(files){
 /* ---------- navegação e eventos ---------- */
 function setTab(t){
   S.tab=t;
-  $('tab-colecao').hidden=t!=='colecao';$('tab-inspiracao').hidden=t!=='inspiracao';
+  $('tab-colecao').hidden=t!=='colecao';$('tab-inspiracao').hidden=t!=='inspiracao';$('tab-diario').hidden=t!=='diario';
   $('navCol').setAttribute('aria-current',t==='colecao'?'page':'false');
   $('navInsp').setAttribute('aria-current',t==='inspiracao'?'page':'false');
+  $('navDia').setAttribute('aria-current',t==='diario'?'page':'false');
+  $('addBtn').hidden=t==='inspiracao';
+  $('addBtn').setAttribute('aria-label',t==='diario'?'Registrar unha':'Adicionar esmalte');
+  if(t==='diario')renderDiary();
   window.scrollTo(0,0);
   if(t==='inspiracao'){renderRefs();maybeAuto()}
 }
 $('navCol').addEventListener('click',function(){setTab('colecao')});
 $('navInsp').addEventListener('click',function(){setTab('inspiracao')});
-$('addBtn').addEventListener('click',function(e){openSheet(null,e.currentTarget)});
+$('navDia').addEventListener('click',function(){setTab('diario')});
+$('diaryAdd').addEventListener('click',function(e){openDiary(null,e.currentTarget)});
+$('addBtn').addEventListener('click',function(e){if(S.tab==='diario')openDiary(null,e.currentTarget);else openSheet(null,e.currentTarget)});
 $('q').addEventListener('input',function(e){S.q=e.target.value;renderList()});
 $('sort').addEventListener('change',function(e){S.sort=e.target.value;renderList()});
 $('brandSel').addEventListener('change',function(e){S.brand=e.target.value;renderList()});
@@ -1934,7 +2006,7 @@ function backupList(){
 }
 function backupText(){
   var L=backupList();
-  return '{"app":"meus-esmaltes","versao":1,"exportado":"'+new Date().toISOString()+'","esmaltes":[\n'+L.map(function(o){return JSON.stringify(o)}).join(',\n')+'\n]}';
+  return '{"app":"meus-esmaltes","versao":1,"exportado":"'+new Date().toISOString()+'","esmaltes":[\n'+L.map(function(o){return JSON.stringify(o)}).join(',\n')+'\n]'+(S.diary.length?',\n"diario":[\n'+diaryBackup().map(function(o){return JSON.stringify(o)}).join(',\n')+'\n]':'')+'}';
 }
 function parseBackup(text){
   text=String(text||'').trim();
@@ -1946,10 +2018,11 @@ function parseBackup(text){
     if(!data){a=text.indexOf('[');b=text.lastIndexOf(']');if(a>=0&&b>a){try{data=JSON.parse(text.slice(a,b+1))}catch(e3){}}}
   }
   var arr=Array.isArray(data)?data:(data&&(data.esmaltes||data.items));
-  if(!Array.isArray(arr))return {err:'Não encontrei esmaltes nesse texto. Confira se copiou o backup inteiro.'};
+  var dia=(data&&!Array.isArray(data)&&Array.isArray(data.diario))?data.diario:[];
+  if(!Array.isArray(arr)){if(dia.length)arr=[];else return {err:'Não encontrei esmaltes nesse texto. Confira se copiou o backup inteiro.'}}
   arr=arr.filter(function(o){return o&&typeof o==='object'});
-  if(!arr.length)return {err:'O backup não tem nenhum esmalte.'};
-  return {list:arr};
+  if(!arr.length&&!dia.length)return {err:'O backup não tem nenhum esmalte.'};
+  return {list:arr,diary:dia};
 }
 /* junta o backup com o que já existe: acha pelo id, ou por nome + marca */
 function planBackup(list){
@@ -2040,9 +2113,11 @@ function openBackup(){
     var p=parseBackup(paste.value);
     if(p.err){result.append(h('p',{class:'err',text:p.err}));return}
     var plan=planBackup(p.list);
+    var dplan=planDiary(p.diary||[]);
     var parts=[];
     if(plan.add.length)parts.push(plural(plan.add.length,'novo','novos'));
     if(plan.upd.length)parts.push(plural(plan.upd.length,'atualizado','atualizados'));
+    if(dplan.length)parts.push(plural(dplan.length,'registro do diário','registros do diário'));
     if(plan.same)parts.push(plural(plan.same,'igual','iguais'));
     if(plan.skipped)parts.push(plural(plan.skipped,'ignorado','ignorados'));
     result.append(h('p',{class:'bk-sum',text:parts.join(' · ')||'Nada para fazer'}));
@@ -2059,19 +2134,19 @@ function openBackup(){
       if(plan.upd.length>rows.length)ul.append(h('p',{class:'hint',text:'e mais '+(plan.upd.length-rows.length)+'…'}));
       result.append(ul);
     }
-    var n=plan.add.length+plan.upd.length;
+    var n=plan.add.length+plan.upd.length+dplan.length;
     if(!n)return;
     var go=h('button',{class:'btn primary',type:'button',text:'Aplicar '+plural(n,'mudança','mudanças')});
     go.addEventListener('click',async function(){
       if(applying)return;applying=true;go.disabled=true;
-      var okN=0,bad=0,todo=plan.add.concat(plan.upd.map(function(u){return u.now}));
+      var okN=0,bad=0,todo=plan.add.concat(plan.upd.map(function(u){return u.now})).concat(dplan.map(function(e){e._dia=1;return e}));
       for(var i=0;i<todo.length;i++){
         go.textContent='Salvando '+(i+1)+' de '+todo.length+'…';
-        try{await saveItem(todo[i]);okN++}catch(e){bad++}
+        try{if(todo[i]._dia)await saveDiary(todo[i]);else await saveItem(todo[i]);okN++}catch(e){bad++}
       }
       applying=false;
       result.textContent='';
-      result.append(h('p',{class:bad?'err':'bk-sum',text:bad?okN+' salvos, '+bad+' não deram certo. Toque em Conferir para tentar de novo.':'Pronto! '+plural(okN,'esmalte salvo','esmaltes salvos')+'.'}));
+      result.append(h('p',{class:bad?'err':'bk-sum',text:bad?okN+' salvos, '+bad+' não deram certo. Toque em Conferir para tentar de novo.':'Pronto! '+plural(okN,'item salvo','itens salvos')+'.'}));
       if(!bad)toast('Backup aplicado');
     });
     result.append(go);
@@ -2079,7 +2154,7 @@ function openBackup(){
 
   makeSheet('Backup',[
     h('div',{class:'bk'},
-      h('p',{class:'hint',text:total?plural(total,'esmalte','esmaltes')+' na coleção. O backup guarda nome, marca, cor, acabamento, estrelas e observações. As fotos de inspiração não entram.':'Você ainda não tem esmaltes cadastrados.'}),
+      h('p',{class:'hint',text:total?plural(total,'esmalte','esmaltes')+' na coleção. O backup guarda nome, marca, cor, acabamento, estrelas e observações. As fotos de inspiração e as fotos e vídeos do diário não entram (só as datas, os esmaltes e as notas).':'Você ainda não tem esmaltes cadastrados.'}),
       h('div',{class:'row'},btnDown,btnCopy),
       out,
       h('h3',{text:'Restaurar ou atualizar'}),
@@ -2088,6 +2163,260 @@ function openBackup(){
       h('div',{class:'row'},btnFile,btnCheck,fileIn),
       result)
   ]);
+}
+
+/* ---------- diário de unhas ---------- */
+var diaryCol=null,MAX_VIDEO=120*1048576;
+var DIA_LBL=['','Não gostei','Ficou meh','Ficou bom','Ficou lindo','Perfeito!'];
+function todayStr(){var d=new Date(),p=function(n){return (n<10?'0':'')+n};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function parseDay(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||''));return m?new Date(+m[1],+m[2]-1,+m[3]):null}
+function dayLabel(s){
+  var d=parseDay(s);if(!d)return String(s);
+  var t=d.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'');
+  return t.charAt(0).toUpperCase()+t.slice(1);
+}
+function monthLabel(s){
+  var d=parseDay(s+'-01');if(!d)return s;
+  var t=d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  return t.charAt(0).toUpperCase()+t.slice(1);
+}
+function normDiary(id,d){
+  d=d||{};
+  var used=(Array.isArray(d.used)?d.used:[]).map(function(u){
+    if(!u||typeof u!=='object')return null;
+    var fl=finList(u.finishes);
+    return {id:String(u.id||''),name:String(u.name||'Esmalte').slice(0,80),brand:String(u.brand||'').slice(0,60),hex:normHex(u.hex)||'#cccccc',finishes:fl.length?fl:['Cremoso']};
+  }).filter(Boolean).slice(0,12);
+  var media=(Array.isArray(d.media)?d.media:[]).map(function(m){
+    if(!m||typeof m.aid!=='string'||!m.aid)return null;
+    return {aid:m.aid,kind:m.kind==='video'?'video':'image',w:Number(m.w)||0,h:Number(m.h)||0};
+  }).filter(Boolean).slice(0,20);
+  var st=Math.round(Number(d.stars));if(!(st>=1&&st<=5))st=0;
+  return {id:id,date:parseDay(d.date)?String(d.date):todayStr(),used:used,note:String(d.note||'').slice(0,1000),stars:st,media:media,createdAt:Number(d.createdAt)||0};
+}
+function liveUsed(u){
+  var it=null;
+  for(var i=0;i<S.items.length;i++)if(S.items[i].id===u.id){it=S.items[i];break}
+  return it?{id:it.id,name:it.name,brand:it.brand,hex:it.hex,finishes:it.finishes}:u;
+}
+async function saveDiary(e){
+  if(!diaryCol)throw new Error('sem diário');
+  await diaryCol.doc(e.id).set({date:e.date,used:e.used,note:e.note,stars:e.stars,media:e.media||[],createdAt:e.createdAt||Date.now()});
+}
+function diaryBackup(){
+  return S.diary.map(function(e){
+    return {id:e.id,date:e.date,used:e.used.map(function(u){var l=liveUsed(u);return {id:l.id,name:l.name,brand:l.brand,hex:l.hex,finishes:l.finishes}}),note:e.note,stars:e.stars,fotos:e.media.length};
+  });
+}
+function planDiary(list){
+  var have={};S.diary.forEach(function(e){have[e.id]=1});
+  var out=[],seen={};
+  (Array.isArray(list)?list:[]).forEach(function(o){
+    if(!o||typeof o!=='object'||!parseDay(o.date))return;
+    var id=(typeof o.id==='string'&&/^[A-Za-z0-9_-]{3,40}$/.test(o.id))?o.id:newId();
+    if(have[id]||seen[id])return;
+    seen[id]=1;
+    out.push(normDiary(id,{date:o.date,used:o.used,note:o.note,stars:o.stars,media:[],createdAt:Number(o.createdAt)||Date.now()}));
+  });
+  return out;
+}
+function lightbox(kind,src){
+  var k=function(e){if(e.key==='Escape'){e.stopPropagation();close()}};
+  var close=function(){lb.remove();document.removeEventListener('keydown',k,true)};
+  var media=kind==='video'?h('video',{src:src,controls:'',playsinline:'',autoplay:''}):h('img',{src:src,alt:'Foto ampliada'});
+  var lb=h('div',{class:'lightbox',onclick:function(e){if(e.target===lb)close()}},media,h('button',{class:'lbx',type:'button','aria-label':'Fechar',text:'×',onclick:close}));
+  document.body.append(lb);document.addEventListener('keydown',k,true);
+}
+function diaryCard(e,i){
+  var used=e.used.map(liveUsed),first=e.media[0];
+  var thumb=h('div',{class:'dthumb'});
+  if(used[0])thumb.style.setProperty('--tint',used[0].hex);
+  if(first&&first.kind==='image')thumb.append(h('img',{src:'_blob/'+first.aid,alt:'Foto da unha',loading:'lazy'}));
+  else if(first&&first.kind==='video')thumb.append(h('video',{src:'_blob/'+first.aid+'#t=0.1',preload:'metadata',muted:'',playsinline:''}),h('span',{class:'play',text:'▶'}));
+  else if(used[0])thumb.append(nailEl(used[0].hex,used[0].finishes));
+  else thumb.append(orn('moon'));
+  if(e.media.length>1)thumb.append(h('span',{class:'more',text:'+'+(e.media.length-1)}));
+  var nails=h('div',{class:'dnails'},used.slice(0,5).map(function(u){return nailEl(u.hex,u.finishes)}));
+  var card=h('button',{class:'dcard',type:'button','aria-label':'Registro de '+dayLabel(e.date),onclick:function(ev){openDiary(e,ev.currentTarget)}},
+    thumb,
+    h('div',{class:'dbody'},
+      h('strong',{text:dayLabel(e.date)}),
+      used.length?nails:null,
+      used.length?h('span',{class:'dnames',text:used.map(function(u){return u.name}).join(' + ')}):null,
+      e.stars?h('span',{class:'dlbl',text:DIA_LBL[e.stars]}):null,
+      e.note?h('span',{class:'dnote',text:e.note}):null));
+  card.style.setProperty('--i',String(Math.min(i,14)));
+  return card;
+}
+function renderDiary(){
+  var box=$('diaryList');if(!box)return;
+  box.textContent='';
+  var n=S.diary.length;
+  $('diarySub').textContent=!S.diaryReady?'Carregando':(n?plural(n,'registro','registros'):'Nenhum registro ainda');
+  var msg=(S.ready&&!diaryCol)?'O diário precisa do armazenamento do aparelho, que não está disponível agora.':'';
+  var note=$('diaryNote');note.hidden=!msg;note.textContent=msg;
+  if(!n){
+    box.append(h('div',{class:'empty'},h('h2',{text:'Nada por aqui ainda'}),h('p',{class:'sub',text:'Fez a unha hoje? Registre os esmaltes que usou, como foi e as fotos.'})));
+    return;
+  }
+  var list=S.diary.slice().sort(function(a,b){return a.date<b.date?1:(a.date>b.date?-1:(b.createdAt-a.createdAt))});
+  var groups=[],cur=null;
+  list.forEach(function(e){
+    var mk=e.date.slice(0,7);
+    if(!cur||cur.key!==mk){cur={key:mk,items:[]};groups.push(cur)}
+    cur.items.push(e);
+  });
+  var idx=0;
+  groups.forEach(function(g){
+    box.append(h('section',{class:'group'},
+      h('h2',null,monthLabel(g.key),' ',h('small',{text:String(g.items.length)})),
+      h('div',{class:'dlist'},g.items.map(function(e){return diaryCard(e,idx++)}))));
+  });
+}
+function openDiary(entry,opener){
+  if(document.querySelector('.backdrop'))return;
+  if(!diaryCol||!S.assets){toast('O diário não está disponível agora');return}
+  openerEl=opener||document.activeElement;
+  var isNew=!entry;
+  var d=entry?JSON.parse(JSON.stringify(entry)):{id:newId(),date:todayStr(),used:[],note:'',stars:0,media:[],createdAt:Date.now()};
+  var added=[],removed=[];
+  var dateIn=h('input',{type:'date',value:d.date,'aria-label':'Data'});
+  dateIn.addEventListener('change',function(){if(dateIn.value)d.date=dateIn.value});
+  var usedBox=h('div',{class:'usedbox'});
+  var qIn=h('input',{type:'text',placeholder:'Buscar na coleção (nome ou marca)',autocomplete:'off','aria-label':'Buscar esmalte'});
+  var pickBox=h('div',{class:'pickbox'});
+  var starBox=h('div',{class:'starpick',role:'group','aria-label':'Como ficou'});
+  var starLbl=h('span',{class:'starlabel'});
+  var noteIn=h('textarea',{maxlength:'1000',placeholder:'Como foi? Quanto durou, o que deu certo, o que você mudaria…'});
+  noteIn.value=d.note;
+  var mediaBox=h('div',{class:'mediabox'});
+  var fileIn=h('input',{type:'file',accept:'image/*,video/*',multiple:true,hidden:true});
+  var addBtn=h('button',{class:'btn',type:'button',onclick:function(){fileIn.click()}});
+
+  function drawUsed(){
+    usedBox.textContent='';
+    if(!d.used.length){usedBox.append(h('p',{class:'hint',text:'Toque nos esmaltes abaixo, na ordem em que passou (base, cor, finalizador).'}));return}
+    d.used.forEach(function(u0,idx){
+      var u=liveUsed(u0);
+      usedBox.append(h('div',{class:'urow'},
+        h('span',{class:'unum',text:String(idx+1)}),
+        h('span',{class:'unail'},nailEl(u.hex,u.finishes)),
+        h('span',{class:'utxt'},h('b',{text:u.name}),h('i',{text:u.brand||'Sem marca'})),
+        idx>0?h('button',{class:'mini',type:'button','aria-label':'Passar para antes',text:'↑',onclick:function(){var t=d.used[idx-1];d.used[idx-1]=d.used[idx];d.used[idx]=t;drawUsed()}}):null,
+        h('button',{class:'mini',type:'button','aria-label':'Tirar '+u.name,text:'×',onclick:function(){d.used.splice(idx,1);drawUsed();drawPick()}})));
+    });
+  }
+  function drawPick(){
+    var st=pickBox.scrollTop;
+    pickBox.textContent='';
+    if(!S.items.length){pickBox.append(h('p',{class:'hint pad',text:'Sua coleção está vazia. Cadastre esmaltes primeiro.'}));return}
+    var q=norm(qIn.value);
+    var items=S.items.filter(function(it){return !q||norm(it.name+' '+it.brand).indexOf(q)>=0}).sort(function(x,y){return String(x.name).localeCompare(String(y.name),'pt-BR')});
+    if(!items.length){pickBox.append(h('p',{class:'hint pad',text:'Nenhum esmalte encontrado.'}));return}
+    items.slice(0,60).forEach(function(it){
+      var on=d.used.some(function(u){return u.id===it.id});
+      pickBox.append(h('button',{class:'prow',type:'button','aria-pressed':String(on),onclick:function(){
+          if(on)d.used=d.used.filter(function(u){return u.id!==it.id});
+          else{if(d.used.length>=12){toast('No máximo 12 esmaltes');return}d.used.push({id:it.id,name:it.name,brand:it.brand,hex:it.hex,finishes:it.finishes.slice()})}
+          drawUsed();drawPick();
+        }},
+        h('span',{class:'unail'},nailEl(it.hex,it.finishes)),
+        h('span',{class:'utxt'},h('b',{text:it.name}),h('i',{text:it.brand||'Sem marca'})),
+        h('span',{class:'tick',text:on?'✓':''})));
+    });
+    if(items.length>60)pickBox.append(h('p',{class:'hint pad',text:'Mostrando 60. Busque pelo nome para achar os outros.'}));
+    pickBox.scrollTop=st;
+  }
+  qIn.addEventListener('input',function(){pickBox.scrollTop=0;drawPick()});
+  function paintStars(){
+    Array.prototype.forEach.call(starBox.children,function(b){b.classList.toggle('on',Number(b.dataset.v)<=d.stars)});
+    starLbl.textContent=DIA_LBL[d.stars]||'Toque para dar estrelas';
+  }
+  for(var si=1;si<=5;si++)(function(n){
+    var b=h('button',{type:'button','data-v':String(n),'aria-label':n+(n===1?' estrela':' estrelas')+': '+DIA_LBL[n],onclick:function(){d.stars=(d.stars===n?0:n);paintStars()}});
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+STAR+'"/></svg>';
+    starBox.append(b);
+  })(si);
+  function tile(kind,src,onRemove){
+    return h('div',{class:'mtile'},
+      h('button',{class:'mopen',type:'button','aria-label':kind==='video'?'Ver vídeo':'Ver foto',onclick:function(){lightbox(kind,src)}},
+        kind==='video'?[h('video',{src:src+'#t=0.1',preload:'metadata',muted:'',playsinline:''}),h('span',{class:'play',text:'▶'})]:h('img',{src:src,alt:'Foto da unha'})),
+      h('button',{class:'mdel',type:'button','aria-label':'Remover',text:'×',onclick:onRemove}));
+  }
+  function drawMedia(){
+    mediaBox.textContent='';
+    d.media.forEach(function(m,idx){mediaBox.append(tile(m.kind,'_blob/'+m.aid,function(){d.media.splice(idx,1);removed.push(m.aid);drawMedia()}))});
+    added.forEach(function(a,idx){mediaBox.append(tile(a.kind,a.url,function(){URL.revokeObjectURL(a.url);added.splice(idx,1);drawMedia()}))});
+    mediaBox.hidden=!(d.media.length+added.length);
+    addBtn.textContent=(d.media.length+added.length)?'Adicionar mais':'Adicionar fotos ou vídeo';
+  }
+  fileIn.addEventListener('change',function(){
+    var fs=Array.prototype.slice.call(fileIn.files||[]);fileIn.value='';
+    fs.forEach(function(f){
+      var isV=/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm)$/i.test(f.name);
+      var isI=/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name);
+      if(!isV&&!isI){toast('Esse tipo de arquivo não dá');return}
+      if(isV&&f.size>MAX_VIDEO){toast('Vídeo grande demais ('+mb(f.size)+'). O máximo é 120 MB.');return}
+      if(d.media.length+added.length>=20){toast('No máximo 20 arquivos por registro');return}
+      added.push({file:f,kind:isV?'video':'image',url:URL.createObjectURL(f)});
+    });
+    drawMedia();
+  });
+  onSheetClose=function(){added.forEach(function(a){try{URL.revokeObjectURL(a.url)}catch(e){}})};
+
+  var saveBtn=h('button',{class:'btn primary',type:'button',text:'Salvar'});
+  saveBtn.addEventListener('click',async function(){
+    if(S.lockClose)return;
+    d.note=noteIn.value.trim();
+    if(dateIn.value)d.date=dateIn.value;
+    if(!d.used.length&&!d.note&&!d.media.length&&!added.length){toast('Coloque um esmalte, uma nota ou uma foto');return}
+    S.lockClose=true;saveBtn.disabled=true;
+    var base=d.media.slice(),uploaded=[];
+    try{
+      for(var i=0;i<added.length;i++){
+        saveBtn.textContent='Enviando '+(i+1)+' de '+added.length+'…';
+        var a=added[i],blob,w=0,hh=0;
+        if(a.kind==='image'){
+          var cv=await fileToCanvas(a.file,1600);
+          blob=await new Promise(function(r){cv.toBlob(r,'image/jpeg',0.86)});
+          if(!blob)throw new Error('imagem');
+          w=cv.width;hh=cv.height;
+        }else blob=a.file;
+        var up=await S.assets.upload(blob);
+        uploaded.push({aid:up.id,kind:a.kind,w:w,h:hh});
+      }
+      d.media=base.concat(uploaded);
+      await saveDiary(d);
+      removed.forEach(function(aid){try{S.assets.delete(aid).catch(function(){})}catch(e){}});
+      S.lockClose=false;closeSheet();toast('Registro salvo');
+    }catch(e){
+      d.media=base;
+      uploaded.forEach(function(u){try{S.assets.delete(u.aid).catch(function(){})}catch(x){}});
+      S.lockClose=false;saveBtn.disabled=false;saveBtn.textContent='Salvar';toast('Não consegui salvar. Tente de novo.');
+    }
+  });
+  var armed=false,tm,del=null;
+  if(!isNew){
+    del=h('button',{class:'btn danger',type:'button',text:'Excluir registro'});
+    del.addEventListener('click',async function(){
+      if(!armed){armed=true;del.textContent='Confirmar exclusão';del.classList.add('sure');tm=setTimeout(function(){armed=false;del.textContent='Excluir registro';del.classList.remove('sure')},4000);return}
+      clearTimeout(tm);del.disabled=true;
+      try{
+        await diaryCol.doc(d.id).delete();
+        (entry.media||[]).forEach(function(m){try{S.assets.delete(m.aid).catch(function(){})}catch(e){}});
+        closeSheet();toast('Registro excluído');
+      }catch(e){del.disabled=false;toast('Não consegui excluir')}
+    });
+  }
+  makeSheet(isNew?'Registrar unha':'Registro da unha',[
+    h('div',{class:'field'},h('label',{text:'Data'}),dateIn),
+    h('div',{class:'field'},h('span',{class:'lbl',text:'Esmaltes que usei'}),usedBox,qIn,pickBox),
+    h('div',{class:'field'},h('span',{class:'lbl',text:'Como ficou'}),h('div',{class:'starline'},starBox,starLbl)),
+    h('div',{class:'field'},h('label',{text:'Como foi'}),noteIn),
+    h('div',{class:'field'},h('span',{class:'lbl',text:'Fotos e vídeo'}),mediaBox,h('div',{class:'row',style:'justify-content:flex-start'},addBtn,fileIn)),
+    h('div',{class:'sheet-foot'},del,h('span',{class:'grow'}),saveBtn)
+  ]);
+  drawUsed();drawPick();paintStars();drawMedia();
 }
 
 /* ---------- visual: herbário e tarô ---------- */
